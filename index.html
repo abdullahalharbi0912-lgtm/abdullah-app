@@ -582,7 +582,28 @@ function pdfMessage(lead) {
     'بأرسل لكم دحين ملف قصير فيه الفكرة والأسعار، شوفوه على راحتكم.', closer].join('\n');
 }
 const MESSAGE_MODES = ['site', 'pdf', 'demo'];
-const firstMessage = (lead, mode, siteUrl) => (mode === 'site' ? siteMessage(lead, siteUrl) : mode === 'pdf' ? pdfMessage(lead) : introMessage(lead));
+
+/* ───── عرض «الطلبات المباشرة» للمطاعم والحلويات والمخابز (١٧ ديسمبر ٢٠٢٦، قرار عبدالله) ─────
+   صفحة طلب باسم المحل، الطلب يصل واتساب المحل كاملاً، وعبدالله يأخذ مبلغاً ثابتاً عن كل طلب يصل منها فقط.
+   بلا رسوم تأسيس ولا اشتراك، والفلوس بين الزبون والمحل مباشرة: لا رأس مال ولا بوابة دفع.
+   استثناء بقرار عبدالله من «بلا وعود بيع في أول رسالة»: «ما تدفعون إلا لما يجيكم طلب» هو العرض نفسه. */
+const ORDERS_CATEGORIES = ['restaurant', 'sweets', 'bakery'];
+const isOrdersLead = lead => !!lead && ORDERS_CATEGORIES.includes(lead.category);
+const ORDER_PATH = '/order/';
+const orderLink = siteUrl => normSiteUrl(siteUrl) + ORDER_PATH;
+// المبلغ عن كل طلب يحدده عبدالله من الإعدادات. بلا رقم: الرد لا يخترع مبلغاً.
+const normFee = v => { const n = toAmount(v); return n > 0 && n <= 1000 ? Math.round(n * 100) / 100 : null; };
+const commissionLine = lead => (lead.category === 'restaurant'
+  ? 'وزبونكم الدايم يطلب منكم من التطبيقات وتدفعون عليه عمولة.'
+  : 'وطلبات الزبائن والمناسبات تجيكم من التطبيقات بعمولة أو تضيع بين الاتصالات.');
+function ordersMessage(lead, siteUrl) {
+  return [hello, 'أنا عبدالله الحربي من جدة.', `شفت ${lead.name}، ${commissionLine(lead)}`,
+    'سويت صفحة طلب تجربونها من الجوال، الطلب يوصلكم واتساب كامل:', orderLink(siteUrl),
+    'وما تدفعون شيء إلا لما يجيكم طلب منها.', closer].join('\n');
+}
+// الوضع 'demo' بنموذج جاهز يبقى كما هو. غيره: محل الأكل يأخذ عرض الطلبات تلقائياً.
+const firstMessage = (lead, mode, siteUrl) => (mode !== 'demo' && isOrdersLead(lead) ? ordersMessage(lead, siteUrl)
+  : mode === 'site' ? siteMessage(lead, siteUrl) : mode === 'pdf' ? pdfMessage(lead) : introMessage(lead));
 
 /* ───── الردود الجاهزة: للإقفال ───── */
 // body نص ثابت أو دالة تأخذ { lead, siteUrl }. كل رد يدفع خطوة واحدة نحو الإقفال، بلا ضغط ولا وعود مخترعة.
@@ -608,6 +629,40 @@ const QUICK_REPLIES = [
     body: 'الله يوفقكم.', stage: 'rejected' },
 ];
 const replyText = (r, ctx = {}) => (typeof r.body === 'function' ? r.body(ctx) : r.body);
+
+// ردود عرض الطلبات. ctx.fee من الإعدادات، وبدونه لا يُذكر مبلغ.
+const feeText = fee => (normFee(fee) ? `${moneyAr(normFee(fee))} ريال` : 'مبلغ ثابت بسيط');
+const ORDER_REPLIES = [
+  { key: 'fee', ask: 'كم تاخذ؟',
+    body: ({ fee }) => `${feeText(fee)} عن كل طلب يوصلكم من الصفحة، بس.\nلا تأسيس ولا اشتراك شهري. الشهر اللي ما يجيكم فيه طلب ما تدفعون فيه شيء.\nوفلوس الطلب نفسه تجيكم أنتم مباشرة من الزبون.` },
+  { key: 'how', ask: 'كيف تشتغل؟',
+    body: `${toIndic(1)}. ترسلون لي القائمة بأسعارها والشعار.\n${toIndic(2)}. أجهز صفحتكم باسمكم خلال يومين.\n${toIndic(3)}. تحطون رابطها في انستقرام وقوقل وعلى الكاونتر، وتقولون لزبونكم الدايم يطلب منها.\n${toIndic(4)}. كل طلب يوصلكم واتساب مرتب برقم، وآخر الشهر نشوف العدد سوا.` },
+  { key: 'apps', ask: 'التطبيقات تكفينا',
+    body: 'التطبيقات ممتازة للزبون الجديد، خلوها.\nبس زبونكم الدايم اللي يعرفكم، ليش تدفعون عليه عمولة كل مرة؟\nالصفحة له هو، وتكمل التطبيقات ما تلغيها.' },
+  { key: 'count', ask: 'كيف أعرف عدد الطلبات؟',
+    body: 'كل طلب يوصلكم واتساب ومعه رقم طلب.\nوأرسل لكم آخر الشهر القائمة بالأرقام، تطابقونها مع الواتساب عندكم. ما فيه شيء مخفي.' },
+  { key: 'risk', ask: 'وش أضمن؟',
+    body: 'ما تدفعون شيء مقدم، فما فيه شيء تخسرونه.\nوإذا ما عجبتكم بعد شهر، نوقفها وبس، بدون أي التزام.' },
+  { key: 'yes', ask: 'مهتم',
+    body: `حلو. أرسل لي:\n${toIndic(1)}. القائمة بالأسعار (صورة تكفي).\n${toIndic(2)}. الشعار.\n${toIndic(3)}. الرقم اللي تبغون الطلبات توصل عليه.\nوخلال يومين تكون صفحتكم جاهزة.`, stage: 'interested' },
+  { key: 'source', ask: 'من وين جبت رقمي؟',
+    body: 'من صفحتكم في خرائط Google، الرقم المكتوب فيها.' },
+  { key: 'later', ask: 'مو الحين', body: 'ولا يهمك، الرابط يبقى عندكم.', stage: 'not_now' },
+  { key: 'no', ask: 'لا', body: 'الله يوفقكم.', stage: 'rejected' },
+];
+const repliesFor = lead => (isOrdersLead(lead) ? ORDER_REPLIES : QUICK_REPLIES);
+
+// نص الطلب الذي يصل واتساب المحل. items: [{ name, price, qty }]. الأرقام هندية لأنه نص يقرؤه المحل وزبونه.
+function orderText({ shop, items, name = '', note = '', ref = '' }) {
+  const lines = (items || []).filter(i => i && i.qty > 0 && String(i.name || '').trim());
+  if (!lines.length) return '';
+  const total = lines.reduce((s, i) => s + (toAmount(i.price) || 0) * i.qty, 0);
+  return ['طلب جديد' + (shop ? ` من صفحة ${shop}` : '') + (ref ? ` رقم ${toIndic(ref)}` : ''),
+    ...lines.map(i => `${toIndic(i.qty)} × ${String(i.name).trim()}` + (toAmount(i.price) ? ` = ${moneyAr(toAmount(i.price) * i.qty)} ريال` : '')),
+    total ? `المجموع: ${moneyAr(total)} ريال` : '',
+    String(name).trim() ? `الاسم: ${String(name).trim()}` : '', String(note).trim() ? `ملاحظة: ${String(note).trim()}` : '']
+    .filter(Boolean).join('\n');
+}
 
 /* ───── المراحل ───── */
 const STAGES = ['candidate', 'demo_ready', 'sent', 'auto_reply', 'human_reply',
@@ -679,7 +734,8 @@ function lastSentAt(leads) {
 }
 
 // الطابور: من يُرسل له الآن. فارغ إن بلغ الحد أو لم تمضِ المهلة.
-const prio = l => Number(PRIORITY_CATEGORIES.includes(l.category));
+// المطاعم أولاً (عرض الطلبات، ١٧ ديسمبر ٢٠٢٦)، ثم الخدمات بميزانية، ثم الباقي.
+const prio = l => (ORDERS_CATEGORIES.includes(l.category) ? 2 : Number(PRIORITY_CATEGORIES.includes(l.category)));
 function sendQueue(leads, now = new Date(), mode = 'demo', limit = DAILY_LIMIT) {
   const used = sentTodayCount(leads, now);
   const left = Math.max(0, Math.min(Number(limit) || DAILY_LIMIT, 20) - used);
@@ -1164,6 +1220,7 @@ function applyBulk(leads, ids, op, arg) {
 
 // قوائم ذكية
 const SMART = {
+  orders: { ar: 'عرض الطلبات', test: (l) => !l.do_not_contact && ORDERS_CATEGORIES.includes(l.category) && ['candidate', 'demo_ready'].includes(l.stage), sort: (a, b) => leadScore(b).score - leadScore(a).score },
   value: { ar: 'خدمات بميزانية', test: (l) => !l.do_not_contact && PRIORITY_CATEGORIES.includes(l.category) && ['candidate', 'demo_ready'].includes(l.stage), sort: (a, b) => leadScore(b).score - leadScore(a).score },
   top: { ar: 'الأقوى', test: (l, ctx) => !l.do_not_contact && ['candidate', 'demo_ready'].includes(l.stage), sort: (a, b) => leadScore(b).score - leadScore(a).score },
   ready: { ar: 'جاهز للإرسال الآن', test: (l, ctx) => !sendBlock(l, ctx.now, ctx.mode), sort: (a, b) => leadScore(b).score - leadScore(a).score },
@@ -1218,11 +1275,12 @@ function exportCsv(leads) {
   const hhmm = iso => { const r = riyadh(new Date(iso)); return String(Math.floor(r.min / 60)).padStart(2, '0') + ':' + String(r.min % 60).padStart(2, '0'); };
   const nowIso = () => new Date().toISOString();
 
-  const DEFAULTS = () => ({ worksUrl: '', mode: 'site', siteUrl: DEFAULT_SITE_URL, dailyLimit: DAILY_LIMIT });
+  const DEFAULTS = () => ({ worksUrl: '', mode: 'site', siteUrl: DEFAULT_SITE_URL, dailyLimit: DAILY_LIMIT, orderFee: null });
   function normalize(d) {
     d.settings = Object.assign(DEFAULTS(), d.settings || {});
     d.settings.siteUrl = normSiteUrl(d.settings.siteUrl);
     if (!MESSAGE_MODES.includes(d.settings.mode)) d.settings.mode = 'site';
+    d.settings.orderFee = normFee(d.settings.orderFee);
     d.settings.dailyLimit = Math.min(20, Math.max(1, Math.round(Number(d.settings.dailyLimit) || DAILY_LIMIT)));
     return d;
   }
@@ -1288,6 +1346,10 @@ function exportCsv(leads) {
       async changePassword(pw) {
         const u = await call('/auth/v1/user', { method: 'PUT', headers: hdr(true), body: JSON.stringify({ password: pw, data: { must_change_password: false } }) });
         sess.user = u;
+      },
+      // عدّاد صفحات الطلب: قراءة فقط، وRLS يسمح للحساب المسجّل وحده.
+      async orders(sinceIso) {
+        return await call('/rest/v1/order_events?select=slug,total,created_at&order=created_at.desc&limit=5000&created_at=gte.' + encodeURIComponent(sinceIso), { headers: hdr(true) });
       },
       async load() {
         const id = sess.user.id;
@@ -1517,7 +1579,7 @@ function exportCsv(leads) {
     const sc = leadScore(l).score;
     const body = [
       h('span', { class: 't' }, h('b', null, l.name), h('span', { class: 'muted' }, [catName(l.category), l.district].filter(Boolean).join(' · '))),
-      h('span', { class: 'chips' }, l.example ? h('span', { class: 'chip warn' }, 'مثال') : null, l.do_not_contact ? h('span', { class: 'chip' }, 'محجوب') : null, l.next ? h('span', { class: 'chip warn' }, dueLabel(l.next.due)) : null, h('span', { class: 'chip num', title: 'قوة العميل' }, sc), stageChip(l.stage), extra)];
+      h('span', { class: 'chips' }, l.example ? h('span', { class: 'chip warn' }, 'مثال') : null, l.do_not_contact ? h('span', { class: 'chip' }, 'محجوب') : null, isOrdersLead(l) && !l.do_not_contact ? h('span', { class: 'chip' }, 'عرض الطلبات') : null, l.next ? h('span', { class: 'chip warn' }, dueLabel(l.next.due)) : null, h('span', { class: 'chip num', title: 'قوة العميل' }, sc), stageChip(l.stage), extra)];
     // وضع التحديد: label فيه checkbox (لا أزرار متداخلة). العادي: زر يفتح البطاقة.
     if (sel) return h('label', { class: 'item' }, h('input', { class: 'ck', type: 'checkbox', checked: sel.has(l.id), onchange: () => sel.toggle(l.id), 'aria-label': 'تحديد ' + l.name }), ...body);
     return h('button', { class: 'item', type: 'button', onclick: () => openLead(l.id) }, ...body);
@@ -1643,6 +1705,7 @@ function exportCsv(leads) {
       h('div', { class: 'list' },
         link('quotes', 'كوتيشن', 'quote', 'سعر جاهز بالدفعات للعميل'),
         link('delivery', 'التسليم', 'box', 'قائمة التسليم والضمان'),
+        link('orders', 'طلبات المطاعم', 'chart', 'عدد الطلبات من صفحات الطلب ومستحقك هذا الشهر'),
         link('stats', 'الأرقام', 'chart', 'الإرسال والردود والدخل'),
         link('settings', 'الإعدادات', 'gear', 'نوع الرسالة، الحد اليومي، الاستيراد والتصدير'))];
   }
@@ -1816,9 +1879,9 @@ function exportCsv(leads) {
     const replies = h('section', { class: 'card' }, h('h3', null, 'سجّل رد المحل'),
       replyButtons(l, () => { render(); openLead(id); }),
       h('div', { class: 'muted' }, 'الرد الآلي ليس رداً. لا نتابع عليه.'),
-      h('h3', null, 'ردود جاهزة'),
-      h('div', { class: 'list' }, QUICK_REPLIES.map(r => {
-        const text = replyText(r, { lead: l, siteUrl: S.settings.siteUrl });
+      h('h3', null, isOrdersLead(l) ? 'ردود جاهزة: عرض الطلبات' : 'ردود جاهزة'),
+      h('div', { class: 'list' }, repliesFor(l).map(r => {
+        const text = replyText(r, { lead: l, siteUrl: S.settings.siteUrl, fee: S.settings.orderFee });
         return h('div', { class: 'row' }, h('span', null, r.ask),
           text ? waBtn(l, text, 'أرسل', () => { pushLog(l, { dir: 'out', kind: 'reply', body: text }); if (r.stage) setStage(l, r.stage); render(); }, 'sm')
                : h('span', { class: 'muted' }, 'ضع رابط أعمالك في الإعدادات'));
@@ -2031,6 +2094,29 @@ function exportCsv(leads) {
   }
 
   /* ═════ الأرقام ═════ */
+  /* ═════ طلبات المطاعم: من صفحات /r/<slug>/ ═════ */
+  const ORD = { rows: null, err: '', month: '' };
+  function viewOrders() {
+    const r = riyadh(new Date()), month = r.ymd.slice(0, 7);
+    const head = h('div', { class: 'hello' }, h('h1', { class: 'title' }, 'طلبات المطاعم'), h('div', { class: 'muted' }, 'الطلبات المسجّلة من صفحات الطلب هذا الشهر. طابقها مع واتساب المطعم آخر الشهر.'));
+    if (!cloudMode) return [head, h('section', { class: 'card' }, h('div', { class: 'muted' }, 'العدّاد يعمل في التطبيق المنشور بعد الدخول.'))];
+    if (ORD.month !== month || (ORD.rows === null && !ORD.err)) {
+      ORD.month = month; ORD.rows = null; ORD.err = '';
+      Cloud.orders(new Date(month + '-01T00:00:00+03:00').toISOString()).then(x => { ORD.rows = x || []; render(); }, e => { ORD.err = e.message; render(); });
+      return [head, h('section', { class: 'card' }, h('div', { class: 'muted' }, 'يحمّل...'))];
+    }
+    if (ORD.err) return [head, h('section', { class: 'card' }, h('div', { class: 'muted' }, 'تعذّر التحميل: ' + ORD.err), h('button', { class: 'btn sm', type: 'button', onclick: () => { ORD.err = ''; ORD.month = ''; render(); } }, 'أعد المحاولة'))];
+    const by = {}; for (const x of ORD.rows) { const b = by[x.slug] = by[x.slug] || { n: 0, sum: 0 }; b.n++; b.sum += Number(x.total) || 0; }
+    const fee = S.settings.orderFee, slugs = Object.keys(by).sort((a, b) => by[b].n - by[a].n);
+    const total = slugs.reduce((s, k) => s + by[k].n, 0);
+    return [head,
+      h('section', { class: 'card' }, h('div', { class: 'row' }, h('b', null, 'طلبات الشهر'), h('b', { class: 'num' }, String(total))),
+        h('div', { class: 'row' }, h('span', null, 'مستحقك'), h('b', { class: 'num' }, fee ? moneyEn(total * fee) + ' ريال' : 'حدد المبلغ في الإعدادات'))),
+      slugs.length ? h('section', { class: 'card' }, h('div', { class: 'tw' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, 'الصفحة'), h('th', null, 'الطلبات'), h('th', null, 'قيمتها'), h('th', null, 'مستحقك'))),
+        h('tbody', null, slugs.map(k => h('tr', null, h('td', null, h('span', { class: 'ltr', dir: 'ltr' }, k)), h('td', { class: 'n' }, String(by[k].n)), h('td', { class: 'n' }, moneyEn(by[k].sum)), h('td', { class: 'n' }, fee ? moneyEn(by[k].n * fee) : '-')))))))
+        : h('section', { class: 'card' }, h('div', { class: 'muted' }, 'لا طلبات هذا الشهر بعد.'))];
+  }
+
   function viewStats() {
     const r = riyadh(), sundayMs = Date.now() - r.dow * 86400e3 - (r.min * 60e3);
     const wk = (n) => [sundayMs - n * 7 * 86400e3, sundayMs - n * 7 * 86400e3 + 7 * 86400e3];
@@ -2069,6 +2155,7 @@ function exportCsv(leads) {
     const expBox = h('textarea', { class: 'in code', id: 's-exp', 'aria-label': 'تصدير CSV', readonly: true });
     const backBox = h('textarea', { class: 'in code', id: 's-bk', 'aria-label': 'النسخة الاحتياطية', readonly: true });
     const restoreBox = h('textarea', { class: 'in code', id: 's-rs', placeholder: 'الصق النسخة الاحتياطية هنا' });
+    const feeIn = h('input', { class: 'in', id: 's-fee', inputmode: 'decimal', dir: 'ltr', 'aria-label': 'المبلغ عن كل طلب بالريال', placeholder: 'المبلغ عن كل طلب (ريال)', value: S.settings.orderFee || '' });
     const works = h('input', { class: 'in', id: 's-works', dir: 'ltr', placeholder: 'https://...', value: S.settings.worksUrl || '' });
     // الرسالة الأولى: رابط الموقع الترحيبي أو نموذج لكل محل
     const sample = { name: 'مغسلة المثال', reviews: 812, demo_url: 'https://example.invalid/demo/' };
@@ -2113,6 +2200,9 @@ function exportCsv(leads) {
         h('div', { class: 'muted' }, 'يقبل ملفات الخرائط بأعمدة عربية أو إنجليزية: الاسم والجوال والفئة والتقييم والمراجعات. المفتاح الجوال: لا تكرار. يُستبعد النسائي ومن عنده موقع. من أُرسل له سابقاً يدخل محجوباً ولا يظهر في الطابور أبداً.'),
         copyBtn('الاسم,الفئة,الحي,الجوال,التقييم,المراجعات\nاسم المحل,مغسلة سيارات,الرحاب,05XXXXXXXX,4.6,812', 'انسخ قالب CSV'),
         fileIn, csvBox, h('button', { class: 'btn primary', type: 'button', onclick: () => doImport(csvBox.value) }, 'استورد'), result),
+      h('section', { class: 'card', id: 's-orders' }, h('h3', null, 'عرض الطلبات للمطاعم'),
+        h('div', { class: 'muted' }, 'المطاعم والحلويات والمخابز تأخذ رسالة «صفحة طلب، وما تدفعون إلا لما يجيكم طلب» ورابط /order/. المبلغ عن كل طلب يظهر في رد «كم تاخذ؟». بدونه يقول «مبلغ ثابت بسيط».'),
+        feeIn, h('button', { class: 'btn sm', type: 'button', onclick: () => { S.settings.orderFee = normFee(feeIn.value); feeIn.value = S.settings.orderFee || ''; save(); toast(S.settings.orderFee ? 'المبلغ ' + S.settings.orderFee + ' ريال لكل طلب' : 'بلا مبلغ محدد'); } }, 'احفظ المبلغ')),
       h('section', { class: 'card' }, h('h3', null, 'رابط أعمالك'), h('div', { class: 'muted' }, 'يُرسل عند سؤال «أبغى أشوف شغلك». لا أضع رابطاً من عندي.'),
         works, h('button', { class: 'btn sm', type: 'button', onclick: () => { S.settings.worksUrl = works.value.trim(); save(); toast('حُفظ'); } }, 'احفظ')),
       h('section', { class: 'card' }, h('h3', null, 'تصدير العملاء (CSV)'), h('div', { class: 'muted' }, 'كل العملاء بمراحلهم وقوتهم ومهامهم. يُفتح في إكسل ويُستورد ثانية.'),
@@ -2137,7 +2227,7 @@ function exportCsv(leads) {
         } }, 'استرجع')));
   }
 
-  const VIEW = { today: viewToday, send: viewSend, replies: viewReplies, leads: viewLeads, more: viewMore, quotes: viewQuotes, delivery: viewDelivery, stats: viewStats };
+  const VIEW = { today: viewToday, send: viewSend, replies: viewReplies, leads: viewLeads, more: viewMore, quotes: viewQuotes, delivery: viewDelivery, stats: viewStats, orders: viewOrders };
 
   $('#b-set').addEventListener('click', () => { if (S) settingsSheet(); });
   $('#b-theme').addEventListener('click', () => {
