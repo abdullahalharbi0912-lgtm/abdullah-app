@@ -725,7 +725,7 @@ function filesView() {
 
 /* المساعد الذكي: الخادم يختار المزود، وبدونه تنسخ الأمر */
 const AI_TASKS = [['reply', 'رد على عميل'], ['summary', 'ملخص محادثة'], ['outreach', 'رسالة تواصل أولى'], ['proposal', 'نص مقترح'], ['strategy', 'خطة'], ['classify', 'تصنيف عميل']];
-const AI_ERR = { not_configured: 'لا يوجد مزود مفعّل لهذه المهمة. انسخ الأمر واستعمله في مساعدك.', limit: 'وصلت الحد اليومي', provider: 'تعذّر المزود. حاول لاحقاً أو انسخ الأمر.', bad_request: 'النص فارغ أو أطول من ٦٠٠٠ حرف' };
+const AI_ERR = { not_configured: 'لا يوجد مزود مفعّل لهذه المهمة. انسخ الأمر واستعمله في مساعدك.', limit: 'وصلت حد الاستخدام (اليومي أو الشهري)', provider: 'تعذّر المزود. حاول لاحقاً أو انسخ الأمر.', bad_request: 'النص فارغ أو أطول من ٦٠٠٠ حرف' };
 const aiCache = new Map();
 function aiView() {
   const task = h('select', { class: 'in' }, AI_TASKS.map(([v, t]) => h('option', { value: v }, t)));

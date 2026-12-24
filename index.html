@@ -344,9 +344,8 @@ textarea.code { font-family: var(--f-mono); font-size: 12px; direction: ltr; min
 <div class="toast hide" id="toast" role="status"></div>
 
 <script>
-// منطق المشروع: باقات، كوتيشن، قواعد الإرسال، استيراد العملاء.
-// نقيّ تماماً: لا يلمس المتصفح ولا الشبكة. يُختبر في Node ويُدمج في الصفحتين عند البناء.
-// قاعدة الدمج: كل تصدير يبدأ السطر بكلمة export، ولا تصدير مجمَّع.
+// كل ما يجوز أن يظهر في الموقع العام: لا أسعار ولا منطق إرسال. logic.mjs يستورده ويعيد تصديره.
+// قاعدة الدمج: كل تصدير يبدأ السطر بكلمة export.
 
 const DEFAULT_SITE_URL = 'https://abdullahalharbi0912-lgtm.github.io';
 // الموقع انتقل إلى GitHub Pages (١٧ ديسمبر ٢٠٢٦). العنوان القديم هنا فينتقل من حفظه في إعدادات التطبيق تلقائياً.
@@ -359,80 +358,92 @@ const OWNER = {
   city: 'جدة',
 };
 
-// الباقات كما في SPEC القسم ٥. الأسعار بالريال. fromPrice = «يبدأ من».
-/* ───── صفحات القطاعات /for/<قطاع>/ (١٨ ديسمبر ٢٠٢٦) ─────
-   كل قطاع صفحة بعرض يخصه، تحمل الباقات المعلنة نفسها. لا أرقام نتائج ولا آراء ولا أعمال مخترعة:
-   النص يصف ما نبنيه فقط. الفئات في CATEGORIES تُربط بقطاع واحد على الأكثر. */
+/* ───── صفحات القطاعات /for/<قطاع>/ ─────
+   كل قطاع بعرض خدمة العملاء والمبيعات. لا أسعار، ولا أرقام نتائج، ولا آراء ولا عملاء مخترعين. */
 const SECTORS = {
   clinics: {
     categories: ['clinic'],
-    ar: { name: 'العيادات والمراكز الطبية',
-      title: 'موقع لعيادتك يستقبل الحجز على واتساب',
-      meta: ['موقع لعيادتك أو مجمعك الطبي | عبدالله الحربي', 'موقع لعيادتك يعرض التخصصات والأطباء والموقع، وزر حجز يوصلك واتساب بالتخصص المطلوب. أسعار معلنة وتسليم واضح، لعيادات جدة والمملكة.'],
-      lede: 'المريض يبحث عن العيادة في Google ويقارن قبل ما يتصل. موقعك يعرض خدماتك بترتيب، ويخليه يحجز بضغطة بدل ما يشغل خط الاستقبال.',
-      pains: ['المريض يقارن بين عيادات في Google، ومن ما عنده موقع يطلع من القائمة', 'الاستقبال يرد كل يوم على نفس الأسئلة: الأسعار، المواعيد، الموقع', 'التخصصات والأطباء مبعثرة بين حسابات ورسائل بدل مكان واحد مرتب'],
-      gets: ['صفحة لكل تخصص أو خدمة بشرح واضح', 'تعريف بالأطباء والتخصصات بموافقتهم', 'زر حجز يوصل واتساب العيادة برسالة جاهزة فيها التخصص', 'الموقع على الخريطة وساعات الدوام', 'ربط بحساب Google للأعمال', 'سريع على الجوال بالعربي والإنجليزي'],
-      msg: 'أبغى موقع لعيادتي' },
-    en: { name: 'Clinics and medical centers',
-      title: 'A website for your clinic that takes bookings on WhatsApp',
-      meta: ['A website for your clinic or medical center | Abdullah Alharbi', 'A clinic website that lists specialties, doctors and location, with a booking button that reaches you on WhatsApp. Published prices and clear delivery.'],
-      lede: 'Patients search Google and compare clinics before they call. Your site presents your services clearly and lets them book in one tap instead of tying up your reception line.',
-      pains: ['Patients compare clinics on Google, and clinics without a website drop off the list', 'Reception answers the same questions every day: prices, hours, location', 'Specialties and doctors are scattered across accounts and messages instead of one tidy place'],
-      gets: ['A page for each specialty or service with a clear description', 'Doctors and specialties introduced, with their consent', 'A booking button that reaches the clinic on WhatsApp with the specialty already in the message', 'Map location and opening hours', 'Linked to your Google Business profile', 'Fast on mobile, in Arabic and English'],
-      msg: 'I would like a website for my clinic' },
+    ar: { name: 'العيادات والمراكز الطبية', title: 'ما يضيع على عيادتكم مريض سأل عن موعد',
+      meta: ['خدمة العملاء والمتابعة للعيادات | عبدالله الحربي', 'نرد على استفسارات مرضاكم بنصوص تعتمدونها، ونتابع من سأل ولم يحجز، ونسلمكم سجلاً مرتباً.'],
+      lede: 'المريض يسأل عن السعر أو الموعد، وإذا تأخر الرد حجز في مكان ثاني. نرد بأسلوبكم ونرجع لمن لم يحجز.',
+      pains: ['رسائل تصل وقت انشغال الاستقبال ولا أحد يرجع لها', 'من سأل بعد الاستشارة ما يتابعه أحد', 'ما تعرفون كم استفسار صار حجزاً ولماذا ضاع الباقي'],
+      gets: ['ردود معتمدة منكم على الأسئلة المتكررة', 'تحويل أي سؤال طبي لفريقكم، فلا نعطي رأياً طبياً', 'متابعة من لم يحجز في موعد محدد', 'سجل لكل مستفسر ومرحلته', 'تقرير دوري بالاستفسارات وأسبابها'],
+      msg: 'أبغى خدمة رد ومتابعة لعيادتنا' },
+    en: { name: 'Clinics and medical centers', title: 'No patient who asked for an appointment gets forgotten',
+      meta: ['Customer service and follow-up for clinics | Abdullah Alharbi', 'We answer patient enquiries with replies you approve, follow up with those who did not book, and hand you a clean record.'],
+      lede: 'A patient asks about price or time, and if the reply is late they book elsewhere. We reply in your voice and follow up with those who did not book.',
+      pains: ['Messages arrive while reception is busy and nobody returns to them', 'Nobody follows up after a consultation enquiry', 'You cannot tell how many enquiries became bookings or why the rest did not'],
+      gets: ['Replies to common questions, approved by you', 'Any medical question goes to your team; we give no medical advice', 'Follow-up on a set date for those who did not book', 'A record and stage for every enquiry', 'A periodic report of enquiries and reasons'],
+      msg: 'I would like replies and follow-up for our clinic' },
   },
   'real-estate': {
     categories: ['realestate'],
-    ar: { name: 'المكاتب العقارية',
-      title: 'موقع لمكتبك العقاري يعرض عقاراتك ويجيب لك المهتمين',
-      meta: ['موقع لمكتبك العقاري | عبدالله الحربي', 'موقع لمكتب عقار يعرض العقارات بصور ومواصفات وخريطة، وزر استفسار يوصلك واتساب بالعقار نفسه. أسعار معلنة وتسليم واضح.'],
-      lede: 'العميل يشوف عقاراتك متفرقة في السوشال ميديا ويضيع بينها. موقعك يجمعها في مكان واحد باسم مكتبك، وكل عقار يوصل منه المهتم لواتساب بنفس العقار.',
-      pains: ['العقارات منشورة في حسابات متفرقة ويصعب على العميل يرجع لها', 'نفس الأسئلة تتكرر على كل عقار: السعر، المساحة، الحي', 'لما أحد يبحث عن مكتبك في Google ما يلقى صفحة تعرّف فيه'],
-      gets: ['صفحة لكل عقار بصور ومواصفات وسعر وخريطة', 'تصنيف: بيع، إيجار، أراضي، تجاري', 'زر استفسار يوصل واتساب وفي الرسالة العقار نفسه', 'صفحة تعريف بالمكتب ورقم الترخيص إن حبيت تعرضه', 'ربط بحساب Google للأعمال', 'بالعربي والإنجليزي'],
-      msg: 'أبغى موقع لمكتبي العقاري' },
-    en: { name: 'Real estate offices',
-      title: 'A website for your real estate office that brings in interested buyers',
-      meta: ['A website for your real estate office | Abdullah Alharbi', 'A real estate office website listing properties with photos, details and a map, with an inquiry button that reaches you on WhatsApp about that exact property. Published prices.'],
-      lede: 'Buyers see your listings scattered across social accounts and lose track of them. Your site gathers them under your office name, and each property sends interested people to WhatsApp with that property in the message.',
-      pains: ['Listings are posted across different accounts and are hard for clients to come back to', 'The same questions repeat on every listing: price, area, neighbourhood', 'When someone searches for your office on Google, there is no page that introduces it'],
-      gets: ['A page for each property with photos, details, price and a map', 'Categories: sale, rent, land, commercial', 'An inquiry button that reaches WhatsApp with the property in the message', 'An office page with your license number if you want it shown', 'Linked to your Google Business profile', 'In Arabic and English'],
-      msg: 'I would like a website for my real estate office' },
+    ar: { name: 'المكاتب العقارية', title: 'المهتم بعقاركم يلقى رداً ومتابعة حتى المعاينة',
+      meta: ['خدمة العملاء والمبيعات للمكاتب العقارية | عبدالله الحربي', 'نرد على استفسارات العقارات، ونؤهل المهتم قبل المعاينة، ونتابعه، ونسلمكم سجلاً بكل عميل.'],
+      lede: 'استفسارات كثيرة، ونصفها يسأل مرة ويختفي. نرد، ونعرف ميزانيته ومطلبه، ونرجع له.',
+      pains: ['نفس السؤال يتكرر على كل عقار', 'المعاينات تضيع على غير الجادين', 'العميل الجاد يضيع بين رسائل السائلين'],
+      gets: ['ردود معتمدة على أسئلة السعر والموقع والمساحة', 'أسئلة تأهيل قبل المعاينة: الميزانية والحي والموعد', 'ترتيب المهتمين بمراحل', 'تذكير ومتابعة بعد المعاينة', 'سجل يُصدَّر إلى نظامكم'],
+      msg: 'أبغى خدمة رد ومتابعة لمكتبنا العقاري' },
+    en: { name: 'Real estate offices', title: 'Interested buyers get a reply and a follow-up until the viewing',
+      meta: ['Sales and customer service for real estate offices | Abdullah Alharbi', 'We answer property enquiries, qualify buyers before viewings, follow up, and hand you a record of every client.'],
+      lede: 'You get many enquiries and half ask once and vanish. We reply, learn their budget and needs, and come back to them.',
+      pains: ['The same question repeats on every listing', 'Viewings are spent on people who are not serious', 'Serious buyers get lost among casual questions'],
+      gets: ['Approved replies on price, location and size', 'Qualifying questions before a viewing: budget, area and date', 'Buyers sorted by stage', 'Reminder and follow-up after the viewing', 'A record you can export to your system'],
+      msg: 'I would like replies and follow-up for our real estate office' },
   },
   contractors: {
     categories: ['contracting', 'kitchens'],
-    ar: { name: 'المقاولات والديكور والمطابخ',
-      title: 'موقع لشركتك في المقاولات والديكور يعرض أعمالك',
-      meta: ['موقع لشركة مقاولات أو ديكور | عبدالله الحربي', 'موقع لشركة مقاولات أو ترميم أو ديكور أو مطابخ يعرض أعمالك الحقيقية ويستقبل طلب عرض السعر على واتساب بتفاصيل المشروع.'],
-      lede: 'العميل يطلب عروض من أكثر من شركة، ومن يعرض أعماله بترتيب يكسب الثقة قبل المكالمة. موقعك يعرض مشاريعك ويستقبل طلب العرض بتفاصيله.',
-      pains: ['صور مشاريعك مبعثرة في الجوال والواتساب والعميل ما يشوفها', 'العميل يقارن بين عروض وما عنده سبب يختارك قبل ما يكلمك', 'طلب عرض السعر يوصلك ناقص ولازم تسأل عن كل تفصيل'],
-      gets: ['معرض أعمال بصور مشاريعك الحقيقية وبموافقة أصحابها', 'نموذج طلب عرض سعر: نوع العمل، الحي، المساحة، يوصلك واتساب', 'صفحة لكل خدمة', 'مناطق الخدمة وطرق التواصل', 'ربط بحساب Google للأعمال', 'بالعربي والإنجليزي'],
-      msg: 'أبغى موقع لشركتي' },
-    en: { name: 'Contracting, interiors and kitchens',
-      title: 'A website for your contracting or interiors company that shows your work',
-      meta: ['A website for a contracting or interiors company | Abdullah Alharbi', 'A website for contracting, renovation, interiors or kitchens that shows your real projects and takes quote requests on WhatsApp with the project details.'],
-      lede: 'Clients request quotes from several companies, and the one that presents its work clearly earns trust before the first call. Your site shows your projects and takes quote requests with the details.',
-      pains: ['Project photos sit in phones and chats where clients never see them', 'Clients compare quotes and have no reason to pick you before they talk to you', 'Quote requests reach you incomplete, and you have to ask about every detail'],
-      gets: ['A gallery of your real projects, shown with the owners\' consent', 'A quote request form: type of work, neighbourhood, size, sent to you on WhatsApp', 'A page for each service', 'Service areas and ways to reach you', 'Linked to your Google Business profile', 'In Arabic and English'],
-      msg: 'I would like a website for my company' },
+    ar: { name: 'المقاولات والديكور والمطابخ', title: 'كل طلب عرض سعر له متابعة',
+      meta: ['خدمة العملاء والمبيعات للمقاولات والديكور | عبدالله الحربي', 'نستقبل طلبات عروض السعر كاملة، ونتابع العرض بعد إرساله، ونعرف وين وقف كل عميل.'],
+      lede: 'ترسلون عرض السعر وتنتظرون، ومن ما يتابعه أحد يروح لمن رجع له.',
+      pains: ['طلبات ناقصة تحتاج عدة رسائل قبل التسعير', 'عروض تُرسل ولا يتابعها أحد', 'ما تعرفون ليش رفض العميل'],
+      gets: ['جمع بيانات الطلب كاملة: النوع والحي والمساحة والصور', 'تجهيز مسودة العرض بقالبكم لتعتمدوها', 'متابعة العرض بمواعيد متفق عليها', 'خط مبيعات يبين قيمة المفتوح', 'تسجيل سبب القبول أو الرفض'],
+      msg: 'أبغى متابعة لعروض شركتنا' },
+    en: { name: 'Contracting, interiors and kitchens', title: 'Every quote request gets a follow-up',
+      meta: ['Sales and customer service for contractors | Abdullah Alharbi', 'We collect complete quote requests, follow up after the quote is sent, and show where each client stands.'],
+      lede: 'You send a quote and wait, and the client goes to whoever comes back to them.',
+      pains: ['Incomplete requests take many messages before pricing', 'Quotes are sent and never followed up', 'You do not know why the client said no'],
+      gets: ['Complete request details: type, area, size and photos', 'A draft quote on your template for your approval', 'Follow-up on agreed dates', 'A pipeline showing what is still open', 'The reason for each yes or no'],
+      msg: 'I would like follow-up for our company quotes' },
   },
   'home-services': {
     categories: ['ac', 'cleaning', 'pest', 'moving'],
-    ar: { name: 'الخدمات المنزلية (مكيفات، تنظيف، مكافحة حشرات، نقل عفش)',
-      title: 'موقع لخدمتك المنزلية يخلي الزبون يطلبك بضغطة',
-      meta: ['موقع لشركة خدمات منزلية | عبدالله الحربي', 'موقع لشركة تنظيف أو صيانة مكيفات أو مكافحة حشرات أو نقل عفش، فيه زر طلب يوصلك واتساب بنوع الخدمة والحي. أسعار معلنة وتسليم واضح.'],
-      lede: 'الزبون يبحث عن الخدمة وقت ما يحتاجها ويتصل بأول من يلقاه. موقعك يعرض خدماتك ومناطقك، وزر الطلب يوصلك الخدمة والحي بدون ما تسأل.',
-      pains: ['الزبون يتصل بأول رقم يلقاه، ومن ما يظهر في البحث ما ينطلب', 'طلبات تضيع بين المكالمات الفايتة والرسائل', 'الخدمات والمناطق والأسعار تتكرر في كل مكالمة'],
-      gets: ['صفحة تعرض خدماتك ومناطق عملك وأوقاتك', 'زر اطلب الآن يوصل واتساب برسالة جاهزة: الخدمة والحي', 'أسعار تقريبية أو «ابتداءً من» إن حبيت', 'ربط بحساب Google للأعمال', 'سريع على الجوال', 'بالعربي والإنجليزي'],
-      msg: 'أبغى موقع لخدمتي' },
-    en: { name: 'Home services (AC, cleaning, pest control, moving)',
-      title: 'A website for your home service business that lets customers order in one tap',
-      meta: ['A website for a home services company | Abdullah Alharbi', 'A website for a cleaning, AC repair, pest control or moving company, with an order button that reaches you on WhatsApp with the service and neighbourhood. Published prices.'],
-      lede: 'Customers search for a service when they need it and call the first number they find. Your site lists your services and areas, and the order button sends you the service and neighbourhood without questions.',
-      pains: ['Customers call the first number they find, and companies missing from search do not get ordered', 'Requests get lost between missed calls and messages', 'Services, areas and prices come up again on every call'],
-      gets: ['A page listing your services, areas and working hours', 'An order-now button that reaches WhatsApp with the service and neighbourhood already written', 'Approximate or "from" prices if you want them', 'Linked to your Google Business profile', 'Fast on mobile', 'In Arabic and English'],
-      msg: 'I would like a website for my service' },
+    ar: { name: 'الخدمات المنزلية (مكيفات، تنظيف، مكافحة حشرات، نقل عفش)', title: 'الزبون اللي راسلكم يلقى رد قبل ما يدور غيركم',
+      meta: ['خدمة العملاء للخدمات المنزلية | عبدالله الحربي', 'نرد على طلبات الخدمة، ونأخذ الحي والموعد، ونتابع من لم يؤكد، ونسلمكم قائمة مرتبة.'],
+      lede: 'الزبون يبغى الخدمة اليوم ويراسل أكثر من جهة. اللي يرد ويتابع هو اللي ياخذ الطلب.',
+      pains: ['رسائل تصل والفنيين في الميدان', 'طلبات تضيع بين المكالمات والرسائل', 'زبون سأل عن السعر وما رجع له أحد'],
+      gets: ['رد بنصوصكم على أسئلة الخدمة والمناطق', 'أخذ الحي والموعد ونوع الخدمة', 'قائمة طلبات مؤكدة لفريقكم', 'متابعة من لم يؤكد', 'تذكير العملاء السابقين بموعد الصيانة بعد موافقتكم'],
+      msg: 'أبغى خدمة رد ومتابعة لخدمتنا' },
+    en: { name: 'Home services (AC, cleaning, pest control, moving)', title: 'The customer who messaged you gets a reply before looking elsewhere',
+      meta: ['Customer service for home service companies | Abdullah Alharbi', 'We answer service requests, take area and time, follow up on unconfirmed ones, and hand you a clean list.'],
+      lede: 'The customer wants service today and messages several companies. The one who replies and follows up gets the job.',
+      pains: ['Messages arrive while technicians are in the field', 'Requests get lost between calls and messages', 'Someone asked the price and nobody came back to them'],
+      gets: ['Replies in your words on services and areas', 'Area, time and service type collected', 'A confirmed request list for your team', 'Follow-up on unconfirmed requests', 'Maintenance reminders to past customers, with your approval'],
+      msg: 'I would like replies and follow-up for our service' },
   },
 };
+
+/* ───── مستويات الخدمة: وصف بلا أسعار. السعر في عرض مكتوب ───── */
+const SERVICE_LEVELS = [
+  { id: 'care',
+    ar: { name: 'الرد والمتابعة', tag: 'تبدؤون من هنا', items: ['قناة واحدة', 'ردود بنصوص تعتمدونها', 'سجل لكل عميل ومرحلته', 'متابعة المهتمين', 'تقرير دوري'] },
+    en: { name: 'Reply and follow-up', tag: 'Where you start', items: ['One channel', 'Replies using texts you approve', 'A record and stage per customer', 'Follow-up with interested people', 'A periodic report'] } },
+  { id: 'sales',
+    ar: { name: 'مع المبيعات', tag: 'لمن يرسل عروض سعر', items: ['كل ما سبق', 'أسئلة تأهيل للمهتم', 'خط مبيعات بمراحل', 'تجهيز عروض السعر بقالبكم', 'مراجعة أسباب الرفض'] },
+    en: { name: 'With sales', tag: 'If you send quotes', items: ['Everything above', 'Qualifying questions', 'A staged sales pipeline', 'Quotes drafted on your template', 'Review of lost reasons'] } },
+  { id: 'full',
+    ar: { name: 'التشغيل الكامل', tag: 'لمن عنده حجم أكبر', items: ['كل ما سبق', 'أكثر من قناة', 'تغطية أوسع حسب الاتفاق', 'اجتماع مراجعة دوري', 'تصدير إلى نظامكم'] },
+    en: { name: 'Full operation', tag: 'For higher volume', items: ['Everything above', 'More than one channel', 'Wider coverage as agreed', 'A regular review meeting', 'Export to your system'] } },
+];
+
+const SERVICE_FAQ = [
+  { q: { ar: 'كم السعر؟', en: 'How much?' }, a: { ar: 'يعتمد على نشاطكم وعدد الرسائل وساعات التغطية. نرسله في عرض مكتوب قبل أي التزام.', en: 'It depends on your business, message volume and coverage hours. You get a written quote before any commitment.' } },
+  { q: { ar: 'هل تضمنون مبيعات أكثر؟', en: 'Do you guarantee more sales?' }, a: { ar: 'لا. نلتزم بالرد والمتابعة والتسجيل، والنتيجة تعتمد أيضاً على خدمتكم وسعركم.', en: 'No. We commit to replying, following up and recording. Results also depend on your service and price.' } },
+  { q: { ar: 'من يرد على عملائنا؟', en: 'Who replies to our customers?' }, a: { ar: 'أشخاص، بنصوص تعتمدونها. قد نستعين بالذكاء الاصطناعي لكتابة مسودة يراجعها إنسان قبل إرسالها.', en: 'People, using texts you approve. We may use AI to draft, and a person reviews before anything is sent.' } },
+  { q: { ar: 'وين بيانات عملائنا؟', en: 'Where is our customer data?' }, a: { ar: 'في منصتنا السحابية على خوادم في ألمانيا، ملككم، وتُصدَّر أو تُحذف متى طلبتم.', en: 'In our cloud platform on servers in Germany. It is yours, and we export or delete it when you ask.' } },
+  { q: { ar: 'كيف نبدأ؟', en: 'How do we start?' }, a: { ar: 'مكالمة قصيرة، ثم عرض مكتوب، ثم تجربة قصيرة بقناة واحدة قبل الاشتراك.', en: 'A short call, a written quote, then a short trial on one channel before subscribing.' } },
+];
+
 const SECTOR_SLUGS = Object.keys(SECTORS);
 const sectorOfCategory = cat => SECTOR_SLUGS.find(s => SECTORS[s].categories.includes(cat)) || null;
 const sectorPath = slug => '/for/' + slug + '/';
@@ -440,6 +451,36 @@ const sectorPath = slug => '/for/' + slug + '/';
 const normCampaign = v => { const s = String(v == null ? '' : v).toLowerCase().trim(); return /^[a-z0-9][a-z0-9_-]{0,39}$/.test(s) ? s : ''; };
 // وسم المصدر في آخر رسالة العميل لعبدالله على واتساب: يُعرف منه أي صفحة وحملة جاءت منها.
 const refTag = (...parts) => { const p = parts.map(normCampaign).filter(Boolean); return p.length ? '\n[ref:' + p.join('/') + ']' : ''; };
+
+/* ───── أرقام وروابط ───── */
+const IND = '٠١٢٣٤٥٦٧٨٩';
+const toIndic = v => String(v).replace(/[0-9]/g, d => IND[d]);
+const toLatin = v => String(v)
+  .replace(/[٠-٩]/g, d => String(IND.indexOf(d)))
+  .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+// مبلغ: آلاف بفاصلة عربية صغيرة ٬ كما في SPEC (١٬٢٠٠)
+
+function normPhone(raw) {
+  let s = toLatin(raw || '').replace(/[^\d+]/g, '');
+  if (s.startsWith('+966')) s = '0' + s.slice(4);
+  else if (s.startsWith('00966')) s = '0' + s.slice(5);
+  else if (s.startsWith('966')) s = '0' + s.slice(3);
+  else if (/^5\d{8}$/.test(s)) s = '0' + s;
+  return /^05\d{8}$/.test(s) ? s : null;
+}
+const waLink = (phone, text) => {
+  const p = normPhone(phone);
+  if (!p) return null;
+  return 'https://wa.me/966' + p.slice(1) + (text ? '?text=' + encodeURIComponent(text) : '');
+};
+
+/* ───── الوقت بتوقيت الرياض (UTC+3 بلا توقيت صيفي) ───── */
+// منطق المشروع: باقات، كوتيشن، قواعد الإرسال، استيراد العملاء.
+// نقيّ تماماً: لا يلمس المتصفح ولا الشبكة. يُختبر في Node ويُدمج في الصفحتين عند البناء.
+// قاعدة الدمج: كل تصدير يبدأ السطر بكلمة export، ولا تصدير مجمَّع.
+
+// الباقات كما في SPEC القسم ٥. الأسعار بالريال. fromPrice = «يبدأ من».
+
 
 const PACKAGES = [
   {
@@ -495,12 +536,6 @@ const PROMISES = [
 ];
 
 /* ───── أرقام ───── */
-const IND = '٠١٢٣٤٥٦٧٨٩';
-const toIndic = v => String(v).replace(/[0-9]/g, d => IND[d]);
-const toLatin = v => String(v)
-  .replace(/[٠-٩]/g, d => String(IND.indexOf(d)))
-  .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
-// مبلغ: آلاف بفاصلة عربية صغيرة ٬ كما في SPEC (١٬٢٠٠)
 const moneyAr = n => toIndic(Math.round(n).toLocaleString('en-US').replace(/,/g, '٬'));
 const moneyEn = n => Math.round(n).toLocaleString('en-US');
 // يقبل ١٢٠٠ أو 1,200 أو «١٬٢٠٠» ويعيد رقماً، وnull لغير الصالح (لا صفراً).
@@ -513,21 +548,6 @@ function toAmount(v) {
 
 /* ───── الجوال ───── */
 // 05xxxxxxxx فقط. يقبل أرقاماً هندية ومسافات وشرطات و+966.
-function normPhone(raw) {
-  let s = toLatin(raw || '').replace(/[^\d+]/g, '');
-  if (s.startsWith('+966')) s = '0' + s.slice(4);
-  else if (s.startsWith('00966')) s = '0' + s.slice(5);
-  else if (s.startsWith('966')) s = '0' + s.slice(3);
-  else if (/^5\d{8}$/.test(s)) s = '0' + s;
-  return /^05\d{8}$/.test(s) ? s : null;
-}
-const waLink = (phone, text) => {
-  const p = normPhone(phone);
-  if (!p) return null;
-  return 'https://wa.me/966' + p.slice(1) + (text ? '?text=' + encodeURIComponent(text) : '');
-};
-
-/* ───── الوقت بتوقيت الرياض (UTC+3 بلا توقيت صيفي) ───── */
 function riyadh(date = new Date()) {
   const t = new Date(date.getTime() + 3 * 3600 * 1000);
   return { dow: t.getUTCDay(), min: t.getUTCHours() * 60 + t.getUTCMinutes(),
@@ -603,42 +623,39 @@ function openStatus(hours, date = new Date()) {
 // سطر واحد لكل نشاط: ما يكسبه المحل تحديداً، بلا إحصاءات.
 // كل سطر يلمس وجعاً حقيقياً عند صاحب المحل، بكلام جداوي عادي. بلا إحصاءات ولا وعود.
 const HOOKS = {
-  carwash: 'الزبون اللي يدور مغسلة في الخرائط يبغى يعرف السعر قبل ما يجي، وإذا ما لقاه يروح للي بعدكم.',
-  barber: 'الزبون يكره ينتظر في المحل، ولو يقدر يحجز دوره من جواله كان جاكم بدل ما يروح لغيركم.',
-  restaurant: 'تطبيقات التوصيل تاخذ نسبة من كل طلب، والطلب اللي يجيكم واتساب مباشرة يجيكم كامل.',
-  bakery: 'طلبات المناسبات والكميات تضيع بين الاتصالات، ولو لها صفحة واضحة توصلكم مرتبة على الواتساب.',
-  sweets: 'طلبات المناسبات والكميات تضيع بين الاتصالات، ولو لها صفحة واضحة توصلكم مرتبة على الواتساب.',
-  flowers: 'اللي يطلب ورد يطلبه على عجلة، واللي يشوف الصور والأسعار قدامه يطلب على طول.',
-  garage: 'كثير يتصلون يسألون عن السعر وما يرجعون، ولو شافوا خدماتكم وأسعارها قدامهم جوكم وهم جاهزين.',
-  phones: 'كثير يتصلون يسألون كم التصليح وما يرجعون، ولو شافوا الأسعار قدامهم جوكم وهم جاهزين.',
-  tailor: 'الزبون يبغى يشوف التفصيلات والأسعار قبل ما يجي، ويحجز موعد القياس من جواله.',
-  carpet: 'الزبون يبغى يطلب الغسيل والاستلام من جواله، بدل ما يتصل وينتظر أحد يرد.',
-  ac: 'اللي مكيفه خربان في حر جدة يدور في Google ويتصل بأول واحد يطلع له، وإذا ما لقى صفحتكم يروح لغيركم.',
-  kitchens: 'اللي يفصّل مطبخ يبغى يشوف شغلكم وتصاميمكم قبل ما يزوركم، والصور في الواتساب تضيع وما توصل للي يبحث.',
-  cleaning: 'العميل يبغى يعرف الخدمات والأسعار ويحجز موعد بدون ما يتصل كذا مرة، وإذا ما لقى يروح للي بعدكم.',
-  pest: 'اللي عنده حشرات في البيت يبغى حل اليوم، ويتصل بأول شركة يلقى عندها خدمات وأسعار واضحة.',
-  moving: 'اللي ينقل عفش يقارن بين كذا شركة، واللي يلقى عندها الأسعار والخدمات واضحة يطلبها على طول.',
-  clinic: 'اللي يدور عيادة يقارن الأطباء والخدمات ويحجز من جواله، وإذا ما لقى صفحتكم يحجز عند غيركم.',
-  realestate: 'اللي يدور شقة أو أرض يبغى يشوف العروض والصور قبل ما يتصل، والعروض في الواتساب تضيع بين الرسائل.',
-  contracting: 'اللي يبغى يرمم أو يبني يبغى يشوف مشاريعكم السابقة قبل ما يعطيكم شغل بعشرات الآلاف.',
-  training: 'ولي الأمر أو المتدرب يبغى يشوف البرامج والرسوم ويسجل من جواله، بدل ما يتصل كذا مرة.',
-  events: 'اللي يجهز لمناسبة يقارن الباقات والصور، واللي يلقى عنده كل شي واضح يحجز على طول.',
-  travel: 'اللي يدور سيارة أو رحلة يقارن الأسعار ويحجز من جواله، وإذا ما لقى عندكم يروح للي بعدكم.',
+  carwash: 'اللي يسأل عن السعر أو الموعد ويتأخر عليه الرد يروح للي بعدكم.',
+  barber: 'اللي يسأل عن دور أو موعد ويتأخر عليه الرد يروح لمحل ثاني.',
+  restaurant: 'طلبات الحجز والمناسبات تضيع بين الرسائل إذا ما أحد تابعها.',
+  bakery: 'طلبات المناسبات والكميات تضيع بين الرسائل إذا ما أحد تابعها.',
+  sweets: 'طلبات المناسبات والكميات تحتاج رد سريع ومتابعة قبل موعدها.',
+  flowers: 'اللي يطلب ورد يطلبه على عجلة، وتأخر الرد يضيع الطلب.',
+  garage: 'كثير يسألون عن السعر وما يرجعون، والمتابعة ترجع بعضهم.',
+  phones: 'كثير يسألون كم التصليح وما يرجعون، والمتابعة ترجع بعضهم.',
+  tailor: 'اللي يسأل عن التفصيل والموعد يحتاج رد ومتابعة قبل المناسبة.',
+  carpet: 'طلبات الاستلام تضيع إذا ما ترتبت بالحي والموعد.',
+  ac: 'اللي مكيفه خربان يراسل أكثر من جهة، واللي يرد أول ياخذ الطلب.',
+  kitchens: 'عرض سعر المطبخ بلا متابعة يضيع، والعميل يروح للي رجع له.',
+  cleaning: 'اللي يسأل عن التنظيف يقارن بسرعة، والرد والمتابعة يفرقون.',
+  pest: 'اللي عنده حشرات يبغى موعد اليوم، وتأخر الرد يضيعه.',
+  moving: 'اللي ينقل عفش يقارن كذا شركة، والمتابعة بعد السعر تفرق.',
+  clinic: 'اللي يسأل عن موعد ولا يلقى رد يحجز عند غيركم.',
+  realestate: 'المهتم بالعقار يسأل مرة، وإذا ما تابعه أحد اختفى.',
+  contracting: 'عرض السعر بلا متابعة يضيع، حتى لو سعركم مناسب.',
+  training: 'ولي الأمر أو المتدرب يسأل عن الرسوم ثم يحتاج من يرجع له.',
+  events: 'اللي يجهز لمناسبة يسأل أكثر من جهة، واللي يتابع يحجز.',
+  travel: 'اللي يسأل عن رحلة أو سيارة يقرر بسرعة، والرد المتأخر يفوته.',
 };
 const hookOf = lead => HOOKS[lead.category] || 'كثير يدورون عليكم في الخرائط، ويبغون يطلبون منكم على طول بدون اتصال.';
 // النبرة: جداوية ودودة وقصيرة. بلا رقم التقييمات (يحسّسه أنه مراقَب كأنها رسالة آلية) وبلا وعود بيع في أول رسالة.
-const opener = 'أنا عبدالله الحربي من جدة، أسوي مواقع للشركات والمحلات.';
-// من الخرائط بتقييم: نمدح التقييم. من مصدر آخر (Apollo وغيره) بلا تقييم: لا نذكر الخرائط ولا تقييماً لم نره.
-const sawLine = lead => (lead.rating ? `شفت ${lead.name} في الخرائط، ما شاء الله تقييماتكم حلوة، بس ما لقيت لكم موقع.`
-  : `شفت ${lead.name}، وما لقيت لكم موقع يعرض شغلكم.`);
+const opener = 'أنا عبدالله الحربي من جدة، أساعد الشركات الخدمية ترد على عملائها وتتابعهم.';
+const sawLine = lead => (lead.rating ? `شفت ${lead.name} في الخرائط، ما شاء الله تقييماتكم حلوة.`
+  : `شفت ${lead.name}.`);
 const closer = 'وإذا مو وقته، عادي والله، الله يوفقكم.';
 const hello = 'السلام عليكم، كيفكم؟';
 
 function introMessage(lead) {
-  return [hello, opener, sawLine(lead), hookOf(lead),
-    'سويت لكم نموذج سريع تشوفونه من الجوال، فيه زر طلب يوصلكم واتساب:', lead.demo_url, closer].join('\n');
+  return [hello, opener, sawLine(lead), hookOf(lead), 'هذا رابط فيه الفكرة:', lead.demo_url, closer].join('\n');
 }
-
 // رسالة تعرّف بالموقع الترحيبي (وضع 'site'). الرابط يحمل اسم المحل لتخصيص الصفحة.
 function normSiteUrl(u) {
   const x = String(u || '').trim().replace(/\/+$/, '');
@@ -662,8 +679,7 @@ const welcomeLink = (lead, siteUrl) => {
 const PROFILE_PATH = '/profile.pdf';
 const profileLink = siteUrl => normSiteUrl(siteUrl) + PROFILE_PATH;
 function siteMessage(lead, siteUrl) {
-  return [hello, opener, sawLine(lead), hookOf(lead),
-    'سويت صفحة تجربون فيها شكل موقعكم من الجوال، تاخذ دقيقتين:', welcomeLink(lead, siteUrl), closer].join('\n');
+  return [hello, opener, sawLine(lead), hookOf(lead), 'هذي صفحة قصيرة تشرح الخدمة:', welcomeLink(lead, siteUrl), closer].join('\n');
 }
 // وضع البروفايل: ملف PDF يعرّف بالخدمة والباقات، ورابط الصفحة للتجربة
 // وضع البروفايل: نص بلا أي رابط، ثم ملف PDF يُرفق بزر المشاركة (رابط wa.me لا يحمل ملفات، حدّ في واتساب نفسه).
@@ -671,79 +687,41 @@ const PROFILE_FILE_NAME = 'بروفايل عبدالله الحربي.pdf';
 // اسم التنزيل على الكمبيوتر بحروف لاتينية: بعض المتصفحات ترفض الاسم العربي في التنزيل فتسميه «download» بلا .pdf
 const PROFILE_FILE_ASCII = 'Abdullah-Alharbi-Profile.pdf';
 function pdfMessage(lead) {
-  return [hello, opener, sawLine(lead), hookOf(lead),
-    'بأرسل لكم دحين ملف قصير فيه الفكرة والأسعار، شوفوه على راحتكم.', closer].join('\n');
+  return [hello, opener, sawLine(lead), hookOf(lead), 'بأرسل لكم دحين ملف قصير يشرح الخدمة، شوفوه على راحتكم.', closer].join('\n');
 }
 const MESSAGE_MODES = ['site', 'pdf', 'demo'];
 
-/* ───── عرض «الطلبات المباشرة» للمطاعم والحلويات والمخابز (١٧ ديسمبر ٢٠٢٦، قرار عبدالله) ─────
-   صفحة طلب باسم المحل، الطلب يصل واتساب المحل كاملاً، وعبدالله يأخذ مبلغاً ثابتاً عن كل طلب يصل منها فقط.
-   بلا رسوم تأسيس ولا اشتراك، والفلوس بين الزبون والمحل مباشرة: لا رأس مال ولا بوابة دفع.
-   استثناء بقرار عبدالله من «بلا وعود بيع في أول رسالة»: «ما تدفعون إلا لما يجيكم طلب» هو العرض نفسه. */
+/* ───── أنشطة الأكل: أولوية في الطابور فقط، ورسالتها نفس عرض الخدمة ───── */
 const ORDERS_CATEGORIES = ['restaurant', 'sweets', 'bakery'];
 const isOrdersLead = lead => !!lead && ORDERS_CATEGORIES.includes(lead.category);
-const ORDER_PATH = '/order/';
-const orderLink = siteUrl => normSiteUrl(siteUrl) + ORDER_PATH;
-// المبلغ عن كل طلب يحدده عبدالله من الإعدادات. بلا رقم: الرد لا يخترع مبلغاً.
 const normFee = v => { const n = toAmount(v); return n > 0 && n <= 1000 ? Math.round(n * 100) / 100 : null; };
-const commissionLine = lead => (lead.category === 'restaurant'
-  ? 'وزبونكم الدايم يطلب منكم من التطبيقات وتدفعون عليه عمولة.'
-  : 'وطلبات الزبائن والمناسبات تجيكم من التطبيقات بعمولة أو تضيع بين الاتصالات.');
-function ordersMessage(lead, siteUrl) {
-  return [hello, 'أنا عبدالله الحربي من جدة.', `شفت ${lead.name}، ${commissionLine(lead)}`,
-    'سويت صفحة طلب تجربونها من الجوال، الطلب يوصلكم واتساب كامل:', orderLink(siteUrl),
-    'وما تدفعون شيء إلا لما يجيكم طلب منها.', closer].join('\n');
-}
-// الوضع 'demo' بنموذج جاهز يبقى كما هو. غيره: محل الأكل يأخذ عرض الطلبات تلقائياً.
-const firstMessage = (lead, mode, siteUrl) => (mode !== 'demo' && isOrdersLead(lead) ? ordersMessage(lead, siteUrl)
-  : mode === 'site' ? siteMessage(lead, siteUrl) : mode === 'pdf' ? pdfMessage(lead) : introMessage(lead));
+const firstMessage = (lead, mode, siteUrl) => (mode === 'site' ? siteMessage(lead, siteUrl) : mode === 'pdf' ? pdfMessage(lead) : introMessage(lead));
 
-/* ───── الردود الجاهزة: للإقفال ───── */
-// body نص ثابت أو دالة تأخذ { lead, siteUrl }. كل رد يدفع خطوة واحدة نحو الإقفال، بلا ضغط ولا وعود مخترعة.
-const P0 = PACKAGES[0];
+/* ───── الردود الجاهزة ───── */
+// body نص ثابت أو دالة تأخذ { lead, siteUrl }. بلا أسعار ولا وعود: السعر في عرض مكتوب.
 const QUICK_REPLIES = [
   { key: 'price', ask: 'كم السعر؟',
-    body: `صفحة زي النموذج بصوركم وبياناتكم بـ ${moneyAr(P0.price)} ريال، وتتسلمونها خلال ${toIndic(P0.days)} أيام عمل.\nفيها زر طلب واتساب، خريطة وساعات عمل، وربط بحسابكم في Google، وتعديل بعد التسليم.\nتدفعون النص عند البدء، والنص الثاني بعد ما تشوفون الشغل وترضون. والكود ملككم.\nوإذا تبغون موقع أكبر بعدة صفحات يبدأ من ${moneyAr(PACKAGES[1].price)}.` },
+    body: 'السعر يعتمد على نشاطكم وعدد الرسائل وساعات التغطية، ونرسله لكم في عرض مكتوب قبل أي التزام.\nكم رسالة تجيكم في اليوم تقريباً؟' },
   { key: 'expensive', ask: 'غالي',
-    body: 'أفهمك. سؤال بسيط: كم زبون يشوفكم في خرائط Google ويتصل يسأل أو يروح لغيركم؟\nالصفحة تخلي هذا الزبون يطلب منكم على طول.\nوما تدفع إلا النص عند البدء، والباقي بعد ما تشوف الشغل وترضى.' },
-  { key: 'insta', ask: 'عندنا انستقرام يكفي',
-    body: ({ lead }) => `الانستقرام ممتاز للصور. بس اللي يبحث في Google عن ${CATEGORIES[lead && lead.category] ? CATEGORIES[lead.category].ar : 'محل'} قريب ما يوصل لحسابكم.\nالصفحة تجمع الاثنين: يلقاكم من Google، يطلب على الواتساب، ومنها يروح لحسابكم.` },
-  { key: 'works', ask: 'أبغى أشوف شغلك',
-    body: ({ siteUrl }) => `تفضل، هذا ملفي فيه إيش أسوي والباقات:\n${profileLink(siteUrl)}\nوهذا موقعي، تقدر تجرب فيه تسوي نموذج محلك بنفسك:\n${normSiteUrl(siteUrl)}` },
+    body: 'أفهمك. نقدر نبدأ بتجربة قصيرة بقناة واحدة، وتقررون بعدها على أرقام من شغلكم.' },
+  { key: 'staff', ask: 'عندنا موظف يرد',
+    body: 'ممتاز. نحن نكمل موظفكم: المتابعة بعد الرد، وسجل تعرفون منه وش صار مع كل عميل.' },
+  { key: 'works', ask: 'أرسل لي تفاصيل',
+    body: ({ siteUrl }) => `تفضل، هذا ملف قصير يشرح الخدمة:\n${profileLink(siteUrl)}\nوهذا موقعي:\n${normSiteUrl(siteUrl)}` },
   { key: 'source', ask: 'من وين جبت رقمي؟',
     body: 'من صفحتكم في خرائط Google، الرقم المكتوب فيها.' },
   { key: 'think', ask: 'أفكر وأرد',
-    body: 'خذ راحتك. الرابط عندكم.\nوإذا عندك سؤال يقرر عليه، اسألني هنا وأرد عليك.' , stage: 'interested' },
+    body: 'خذ راحتك. وإذا عندك سؤال يقرر عليه، اسألني هنا وأرد عليك.', stage: 'interested' },
   { key: 'yes', ask: 'مهتم',
-    body: `حلو. نبدأ كده:\n${toIndic(1)}. ترسل لي صور المحل والشعار وقائمة الخدمات بأسعارها.\n${toIndic(2)}. أرسل لك عرض السعر الرسمي.\n${toIndic(3)}. تدفع النص وأبدأ، وتستلم خلال ${toIndic(P0.days)} أيام عمل.\nتبغى نتكلم ${toIndic(5)} دقايق دحين، ولا نكمل هنا؟`, stage: 'interested' },
+    body: 'حلو. نبدأ كده:\n١. مكالمة قصيرة نفهم فيها شغلكم.\n٢. أرسل لكم العرض مكتوب.\n٣. إذا وافقتم نبدأ بالتجربة.', stage: 'interested' },
   { key: 'later', ask: 'مو الحين',
-    body: 'ولا يهمك، الرابط يبقى عندكم.', stage: 'not_now' },
-  { key: 'no', ask: 'لا أو عندنا موقع',
+    body: 'ولا يهمك، الله يوفقكم.', stage: 'not_now' },
+  { key: 'no', ask: 'لا',
     body: 'الله يوفقكم.', stage: 'rejected' },
 ];
-const replyText = (r, ctx = {}) => (typeof r.body === 'function' ? r.body(ctx) : r.body);
+const repliesFor = () => QUICK_REPLIES;
 
-// ردود عرض الطلبات. ctx.fee من الإعدادات، وبدونه لا يُذكر مبلغ.
-const feeText = fee => (normFee(fee) ? `${moneyAr(normFee(fee))} ريال` : 'مبلغ ثابت بسيط');
-const ORDER_REPLIES = [
-  { key: 'fee', ask: 'كم تاخذ؟',
-    body: ({ fee }) => `${feeText(fee)} عن كل طلب يوصلكم من الصفحة، بس.\nلا تأسيس ولا اشتراك شهري. الشهر اللي ما يجيكم فيه طلب ما تدفعون فيه شيء.\nوفلوس الطلب نفسه تجيكم أنتم مباشرة من الزبون.` },
-  { key: 'how', ask: 'كيف تشتغل؟',
-    body: `${toIndic(1)}. ترسلون لي القائمة بأسعارها والشعار.\n${toIndic(2)}. أجهز صفحتكم باسمكم خلال يومين.\n${toIndic(3)}. تحطون رابطها في انستقرام وقوقل وعلى الكاونتر، وتقولون لزبونكم الدايم يطلب منها.\n${toIndic(4)}. كل طلب يوصلكم واتساب مرتب برقم، وآخر الشهر نشوف العدد سوا.` },
-  { key: 'apps', ask: 'التطبيقات تكفينا',
-    body: 'التطبيقات ممتازة للزبون الجديد، خلوها.\nبس زبونكم الدايم اللي يعرفكم، ليش تدفعون عليه عمولة كل مرة؟\nالصفحة له هو، وتكمل التطبيقات ما تلغيها.' },
-  { key: 'count', ask: 'كيف أعرف عدد الطلبات؟',
-    body: 'كل طلب يوصلكم واتساب ومعه رقم طلب.\nوأرسل لكم آخر الشهر القائمة بالأرقام، تطابقونها مع الواتساب عندكم. ما فيه شيء مخفي.' },
-  { key: 'risk', ask: 'وش أضمن؟',
-    body: 'ما تدفعون شيء مقدم، فما فيه شيء تخسرونه.\nوإذا ما عجبتكم بعد شهر، نوقفها وبس، بدون أي التزام.' },
-  { key: 'yes', ask: 'مهتم',
-    body: `حلو. أرسل لي:\n${toIndic(1)}. القائمة بالأسعار (صورة تكفي).\n${toIndic(2)}. الشعار.\n${toIndic(3)}. الرقم اللي تبغون الطلبات توصل عليه.\nوخلال يومين تكون صفحتكم جاهزة.`, stage: 'interested' },
-  { key: 'source', ask: 'من وين جبت رقمي؟',
-    body: 'من صفحتكم في خرائط Google، الرقم المكتوب فيها.' },
-  { key: 'later', ask: 'مو الحين', body: 'ولا يهمك، الرابط يبقى عندكم.', stage: 'not_now' },
-  { key: 'no', ask: 'لا', body: 'الله يوفقكم.', stage: 'rejected' },
-];
-const repliesFor = lead => (isOrdersLead(lead) ? ORDER_REPLIES : QUICK_REPLIES);
+const replyText = (r, ctx = {}) => (typeof r.body === 'function' ? r.body(ctx) : r.body);
 
 // نص الطلب الذي يصل واتساب المحل. items: [{ name, price, qty }]. الأرقام هندية لأنه نص يقرؤه المحل وزبونه.
 function orderText({ shop, items, name = '', note = '', ref = '' }) {
@@ -1247,24 +1225,6 @@ function restoreLeads(current, incoming) {
   return out;
 }
 
-/* ───── أسئلة تتكرر: مصدر واحد للموقع ولبيانات محركات البحث. الأسعار من PACKAGES فلا تنحرف ───── */
-const priceOf = id => PACKAGES.find(p => p.id === id).price;
-const FAQ = [
-  { q: { ar: 'كم السعر؟', en: 'How much?' },
-    a: { ar: `صفحة المحل ${moneyAr(priceOf('page'))} ريال. الموقع التعريفي يبدأ من ${moneyAr(priceOf('site'))}، ونظام الويب من ${moneyAr(priceOf('web'))}، وتطبيق الجوال من ${moneyAr(priceOf('app'))}.`,
-         en: `The shop page is SAR ${moneyEn(priceOf('page'))}. A business website starts from SAR ${moneyEn(priceOf('site'))}, a web system from SAR ${moneyEn(priceOf('web'))}, and a mobile app from SAR ${moneyEn(priceOf('app'))}.` } },
-  { q: { ar: 'كم المدة؟', en: 'How long?' },
-    a: { ar: `صفحة المحل خلال ${toIndic(5)} أيام عمل من استلام الصور والبيانات. الباقات الأكبر نحددها في الكوتيشن.`, en: 'The shop page takes 5 working days from receiving photos and details. Larger packages are set in the quote.' } },
-  { q: { ar: 'من يملك الكود والدومين؟', en: 'Who owns the code and domain?' },
-    a: { ar: 'أنت. الكود بعقد نقل ملكية، والدومين يُسجَّل باسمك وتدفعه أنت.', en: 'You do. The code is transferred by ownership contract, and the domain is registered in your name and paid by you.' } },
-  { q: { ar: 'وإذا صار عطل؟', en: 'What if something breaks?' },
-    a: { ar: `ضمان إصلاح الأعطال ${toIndic(WARRANTY_DAYS)} يوماً من التسليم.`, en: `Defects are fixed free for ${WARRANTY_DAYS} days after delivery.` } },
-  { q: { ar: 'وين يُستضاف الموقع؟', en: 'Where is it hosted?' },
-    a: { ar: 'على Netlify المجاني. وفي التطبيقات رسوم المتاجر على العميل.', en: 'On free-tier Netlify. For apps, store fees are paid by the client.' } },
-  { q: { ar: 'وإذا طلبت إضافة بعد الاعتماد؟', en: 'What about additions after approval?' },
-    a: { ar: 'السعر ثابت للخصائص المعتمدة، والإضافات بكوتيشن منفصل.', en: 'The price is fixed for approved scope. Additions are quoted separately.' } },
-];
-
 /* ───── CRM: قوة العميل، المهام، الوسوم، التصدير ───── */
 // قوة العميل 0 إلى 100، وكل جزء مشروح. من بيانات حقيقية فقط (التقييم والمراجعات والحضور والجوال).
 function leadScore(l) {
@@ -1550,7 +1510,7 @@ function exportCsv(leads) {
     const root = $('#lock'); root.classList.remove('hide'); root.innerHTML = '';
     root.append(h('form', { class: 'lock-box', onsubmit: e => e.preventDefault() },
       portraitOrMark(), h('h1', { class: 'title' }, title), h('p', { class: 'muted' }, note), ...body,
-      h('div', { class: 'lock-sig' }, 'عبدالله الحربي · مواقع وتطبيقات')));
+      h('div', { class: 'lock-sig' }, 'عبدالله الحربي · مبيعات وخدمة عملاء')));
     return root;
   }
   function showLogin(msg) {
@@ -1796,7 +1756,7 @@ function exportCsv(leads) {
       h('span', { class: 'mico' }, ic(icon)), h('span', { class: 't' }, h('b', null, label), h('span', { class: 'muted' }, sub)), ic('chev'));
     return [h('div', { class: 'hello' }, h('h1', { class: 'title' }, 'المزيد')),
       h('div', { class: 'list' },
-        link('quotes', 'كوتيشن', 'quote', 'سعر جاهز بالدفعات للعميل'),
+        link('quotes', 'العروض', 'quote', 'العروض في المنصة، ومدفوعات السابقة'),
         link('delivery', 'التسليم', 'box', 'قائمة التسليم والضمان'),
         link('orders', 'طلبات المطاعم', 'chart', 'عدد الطلبات من صفحات الطلب ومستحقك هذا الشهر'),
         link('stats', 'الأرقام', 'chart', 'الإرسال والردود والدخل'),
@@ -1945,7 +1905,7 @@ function exportCsv(leads) {
     body.push(h('section', { class: 'card' }, h('div', { class: 'row' }, h('h3', null, 'قوة العميل'), h('span', { class: 'chip num' }, sc.score + ' / 100')),
       h('div', { class: 'scorebar' }, sc.parts.map(p => h('div', null, h('span', null, p[0]), h('span', { class: 'num' }, p[1] + ' / ' + p[2]))))));
     // المهمة التالية
-    const taText = h('input', { class: 'in', id: 'na-text', 'aria-label': 'نص المهمة', placeholder: 'مثال: اتصل بعد ما يرد على الكوتيشن', value: l.next ? l.next.text : '' });
+    const taText = h('input', { class: 'in', id: 'na-text', 'aria-label': 'نص المهمة', placeholder: 'مثال: اتصل بعد ما يرد على العرض', value: l.next ? l.next.text : '' });
     const preset = (label, d) => h('button', { class: 'btn sm', type: 'button', onclick: () => {
       if (!setNextAction(l, taText.value, dueIn(d))) { toast('اكتب نص المهمة'); return; }
       pushLog(l, { kind: 'task', text: l.next.text }); toast('حُفظت المهمة'); render(); openLead(id);
@@ -1972,7 +1932,7 @@ function exportCsv(leads) {
     const replies = h('section', { class: 'card' }, h('h3', null, 'سجّل رد المحل'),
       replyButtons(l, () => { render(); openLead(id); }),
       h('div', { class: 'muted' }, 'الرد الآلي ليس رداً. لا نتابع عليه.'),
-      h('h3', null, isOrdersLead(l) ? 'ردود جاهزة: عرض الطلبات' : 'ردود جاهزة'),
+      h('h3', null, 'ردود جاهزة'),
       h('div', { class: 'list' }, repliesFor(l).map(r => {
         const text = replyText(r, { lead: l, siteUrl: S.settings.siteUrl, fee: S.settings.orderFee });
         return h('div', { class: 'row' }, h('span', null, r.ask),
@@ -2108,49 +2068,15 @@ function exportCsv(leads) {
     return out;
   }
 
-  /* ═════ الكوتيشن ═════ */
-  const Q = { leadId: '', pkg: 'page', hours: '', costs: '', opened: false };
+  /* ═════ العروض ═════ */
+  // العرض الجديد يُكتب في المنصة بسعر متفق عليه. هنا تبقى العروض المحفوظة سابقاً ودفعاتها فقط.
   function viewQuotes() {
-    const prev = h('div'), actions = h('div');
-    const paint = () => {
-      const lead = byId(Q.leadId) || null, custom = Q.hours.trim() !== '';
-      const quote = makeQuote({ lead, pkg: Q.pkg, hours: custom ? Q.hours : undefined, costs: Q.costs });
-      prev.innerHTML = ''; actions.innerHTML = '';
-      if (!quote) { prev.append(h('div', { class: 'banner' }, 'الساعات أو التكاليف غير صالحة. اكتب أرقاماً فقط.')); return; }
-      const pk = PACKAGES.find(p => p.id === Q.pkg), text = quoteText(quote, lead ? lead.name : '');
-      const raw = custom ? Number(toAmount(Q.hours)) * HOURLY_RATE + Number(toAmount(Q.costs) || 0) : null;
-      prev.append(h('div', { class: 'row' }, h('span', { class: 'big num' }, String(quote.total)), h('span', { class: 'muted' }, 'ريال')),
-        custom ? h('div', { class: 'muted num' }, `${toAmount(Q.hours)} ساعة × ${HOURLY_RATE} + ${toAmount(Q.costs) || 0} = ${raw}، يقرَّب لأعلى ${ROUND_TO}${quote.total === pk.price && raw < pk.price ? '، ولا يقل عن سعر الباقة' : ''}` ) : h('div', { class: 'muted' }, 'سعر الباقة المعلن.'),
-        h('div', { class: 'msg', dir: 'rtl' }, text));
-      actions.append(h('div', { class: 'row start' },
-        waBtn(lead, text, '1. افتح واتساب', () => { Q.opened = true; paint(); }),
-        copyBtn(text, 'انسخ النص'),
-        h('button', { class: 'btn', type: 'button', disabled: !lead, onclick: () => saveQuote(lead, quote, 'draft') }, 'احفظ مسودة'),
-        h('button', { class: 'btn primary', type: 'button', disabled: !lead || !Q.opened, onclick: () => saveQuote(lead, quote, 'sent') }, '2. أُرسل')));
-      if (!lead) actions.append(h('div', { class: 'muted' }, 'اختر محلاً لتحفظ الكوتيشن عنده.'));
-    };
-    function saveQuote(lead, quote, status) {
-      quote.status = status; (lead.quotes = lead.quotes || []).push(quote);
-      if (status === 'sent') { pushLog(lead, { dir: 'out', kind: 'quote' }); if (['human_reply', 'interested'].includes(lead.stage)) setStage(lead, 'quoted'); }
-      Q.opened = false; toast(status === 'sent' ? 'سُجّل كمُرسل' : 'حُفظت المسودة'); render();
-    }
-    const out = [exampleNote(), h('h1', { class: 'title' }, 'كوتيشن')];
-    out.push(h('section', { class: 'card' },
-      h('label', { class: 'f', for: 'q-lead' }, 'المحل', h('select', { class: 'in', id: 'q-lead', onchange: e => { Q.leadId = e.target.value; Q.opened = false; paint(); } },
-        h('option', { value: '' }, 'بدون محل'), S.leads.filter(l => !FINAL_STAGES.includes(l.stage) || l.stage === 'won').map(l => h('option', { value: l.id, selected: Q.leadId === l.id }, l.name)))),
-      h('label', { class: 'f', for: 'q-pkg' }, 'الباقة', h('select', { class: 'in', id: 'q-pkg', onchange: e => { Q.pkg = e.target.value; Q.opened = false; paint(); } },
-        PACKAGES.map(p => h('option', { value: p.id, selected: Q.pkg === p.id }, p.ar.name + ' · ' + p.price + (p.fromPrice ? ' فأكثر' : ''))))),
-      h('div', { class: 'filters' },
-        h('label', { class: 'f', for: 'q-h' }, 'الساعات (اختياري)', h('input', { class: 'in', id: 'q-h', inputmode: 'decimal', value: Q.hours, oninput: e => { Q.hours = e.target.value; paint(); } })),
-        h('label', { class: 'f', for: 'q-c' }, 'تكاليف أخرى', h('input', { class: 'in', id: 'q-c', inputmode: 'decimal', value: Q.costs, oninput: e => { Q.costs = e.target.value; paint(); } }))),
-      prev, actions));
-    paint();
-    // الكوتيشنات المحفوظة والدفعات
     const saved = [];
     for (const l of S.leads) for (const qq of l.quotes || []) saved.push({ l, q: qq });
     saved.sort((a, b) => String(b.q.created).localeCompare(String(a.q.created)));
-    out.push(h('section', { class: 'card' }, h('h2', null, 'المحفوظة'), saved.length ? h('div', { class: 'list' }, saved.map(({ l, q: qq }) => quoteRow(l, qq))) : h('div', { class: 'muted' }, 'لا كوتيشنات بعد.')));
-    return out;
+    return [exampleNote(), h('h1', { class: 'title' }, 'العروض'),
+      h('section', { class: 'card' }, h('div', null, 'العروض الجديدة تُكتب في منصة المكتب، بالسعر اللي تتفقون عليه.'), h('a', { class: 'btn primary', id: 'q-crm', href: 'crm/' }, 'افتح العروض في المنصة')),
+      h('section', { class: 'card' }, h('h2', null, 'المحفوظة سابقاً'), saved.length ? h('div', { class: 'list' }, saved.map(({ l, q: qq }) => quoteRow(l, qq))) : h('div', { class: 'muted' }, 'ما فيه عروض محفوظة.'))];
   }
   function paidOn(l, q) { return (l.payments || []).filter(p => p.quote === q.id).reduce((s, p) => s + p.amount, 0); }
   function quoteRow(l, qq) {
@@ -2214,7 +2140,7 @@ function exportCsv(leads) {
     const r = riyadh(), sundayMs = Date.now() - r.dow * 86400e3 - (r.min * 60e3);
     const wk = (n) => [sundayMs - n * 7 * 86400e3, sundayMs - n * 7 * 86400e3 + 7 * 86400e3];
     const a = weekStats(real(), ...wk(0)), b = weekStats(real(), ...wk(1));
-    const rows = [['أُرسل', 'sent'], ['مقروء', 'read'], ['رد بشري', 'human_replies'], ['مهتم', 'interested'], ['كوتيشن', 'quotes'], ['مغلق', 'won'], ['دخل', 'revenue']];
+    const rows = [['أُرسل', 'sent'], ['مقروء', 'read'], ['رد بشري', 'human_replies'], ['مهتم', 'interested'], ['عروض', 'quotes'], ['مغلق', 'won'], ['دخل', 'revenue']];
     const al = fortyAlert(real());
     return [exampleNote(), h('h1', { class: 'title' }, 'الأرقام'),
       h('section', { class: 'card' }, h('h2', null, 'الأسبوع'), h('div', { class: 'tw' }, h('table', { class: 'table' },
@@ -2248,7 +2174,6 @@ function exportCsv(leads) {
     const expBox = h('textarea', { class: 'in code', id: 's-exp', 'aria-label': 'تصدير CSV', readonly: true });
     const backBox = h('textarea', { class: 'in code', id: 's-bk', 'aria-label': 'النسخة الاحتياطية', readonly: true });
     const restoreBox = h('textarea', { class: 'in code', id: 's-rs', placeholder: 'الصق النسخة الاحتياطية هنا' });
-    const feeIn = h('input', { class: 'in', id: 's-fee', inputmode: 'decimal', dir: 'ltr', 'aria-label': 'المبلغ عن كل طلب بالريال', placeholder: 'المبلغ عن كل طلب (ريال)', value: S.settings.orderFee || '' });
     const works = h('input', { class: 'in', id: 's-works', dir: 'ltr', placeholder: 'https://...', value: S.settings.worksUrl || '' });
     // الرسالة الأولى: رابط الموقع الترحيبي أو نموذج لكل محل
     const sample = { name: 'مغسلة المثال', reviews: 812, demo_url: 'https://example.invalid/demo/' };
@@ -2257,7 +2182,7 @@ function exportCsv(leads) {
     const modeSel = h('select', { class: 'in', id: 's-mode', 'aria-label': 'قالب الرسالة الأولى', onchange: e => { S.settings.mode = e.target.value; save(); preview(); renderTabs(); } },
       h('option', { value: 'site', selected: S.settings.mode === 'site' }, 'رابط الموقع الترحيبي (للقوائم الكبيرة)'),
       h('option', { value: 'pdf', selected: S.settings.mode === 'pdf' }, 'البروفايل PDF مع رابط الموقع'),
-      h('option', { value: 'demo', selected: S.settings.mode === 'demo' }, 'نموذج جاهز لكل محل (المواصفة الأصلية)'));
+      h('option', { value: 'demo', selected: S.settings.mode === 'demo' }, 'رابط خاص بكل عميل (تضيفه بنفسك)'));
     const limSel = h('select', { class: 'in', id: 's-lim', 'aria-label': 'الحد اليومي', onchange: e => { S.settings.dailyLimit = Number(e.target.value); save(); renderTabs(); toast('الحد اليومي ' + S.settings.dailyLimit); } },
       [5, 10, 15, 20].map(n => h('option', { value: n, selected: S.settings.dailyLimit === n }, 'الحد اليومي: ' + n + (n === 5 ? ' (تسخين)' : n === 10 ? ' (مواصفتك)' : n > 10 ? ' (خطر على الرقم)' : ''))));
     const siteIn = h('input', { class: 'in', id: 's-site', dir: 'ltr', 'aria-label': 'رابط الموقع', value: S.settings.siteUrl, placeholder: 'https://...' });
@@ -2293,9 +2218,6 @@ function exportCsv(leads) {
         h('div', { class: 'muted' }, 'يقبل ملفات الخرائط بأعمدة عربية أو إنجليزية: الاسم والجوال والفئة والتقييم والمراجعات. المفتاح الجوال: لا تكرار. يُستبعد النسائي ومن عنده موقع. من أُرسل له سابقاً يدخل محجوباً ولا يظهر في الطابور أبداً.'),
         copyBtn('الاسم,الفئة,الحي,الجوال,التقييم,المراجعات\nاسم المحل,مغسلة سيارات,الرحاب,05XXXXXXXX,4.6,812', 'انسخ قالب CSV'),
         fileIn, csvBox, h('button', { class: 'btn primary', type: 'button', onclick: () => doImport(csvBox.value) }, 'استورد'), result),
-      h('section', { class: 'card', id: 's-orders' }, h('h3', null, 'عرض الطلبات للمطاعم'),
-        h('div', { class: 'muted' }, 'المطاعم والحلويات والمخابز تأخذ رسالة «صفحة طلب، وما تدفعون إلا لما يجيكم طلب» ورابط /order/. المبلغ عن كل طلب يظهر في رد «كم تاخذ؟». بدونه يقول «مبلغ ثابت بسيط».'),
-        feeIn, h('button', { class: 'btn sm', type: 'button', onclick: () => { S.settings.orderFee = normFee(feeIn.value); feeIn.value = S.settings.orderFee || ''; save(); toast(S.settings.orderFee ? 'المبلغ ' + S.settings.orderFee + ' ريال لكل طلب' : 'بلا مبلغ محدد'); } }, 'احفظ المبلغ')),
       h('section', { class: 'card' }, h('h3', null, 'رابط أعمالك'), h('div', { class: 'muted' }, 'يُرسل عند سؤال «أبغى أشوف شغلك». لا أضع رابطاً من عندي.'),
         works, h('button', { class: 'btn sm', type: 'button', onclick: () => { S.settings.worksUrl = works.value.trim(); save(); toast('حُفظ'); } }, 'احفظ')),
       h('section', { class: 'card' }, h('h3', null, 'تصدير العملاء (CSV)'), h('div', { class: 'muted' }, 'كل العملاء بمراحلهم وقوتهم ومهامهم. يُفتح في إكسل ويُستورد ثانية.'),
