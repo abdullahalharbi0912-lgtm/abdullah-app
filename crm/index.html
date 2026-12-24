@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://qivnzxxcwwzptnvnkaui.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#1D1D1F"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231D1D1F%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2238%22%20font-size%3D%2234%22%20font-family%3D%22Arial%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%3E%D8%AD%3C%2Ftext%3E%3Cg%20fill%3D%22%23872C45%22%3E%3Crect%20x%3D%2218%22%20y%3D%2246%22%20width%3D%2228%22%20height%3D%226%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%2246%22%20width%3D%224%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2246%22%20width%3D%224%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2234%22%20y%3D%2246%22%20width%3D%224%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2242%22%20y%3D%2246%22%20width%3D%224%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2249%22%20width%3D%224%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2249%22%20width%3D%224%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2249%22%20width%3D%224%22%20height%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="المكتب">
+<style>@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-display:swap;font-weight:400;src:url(../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-display:swap;font-weight:400;src:url(../fonts/ibm-plex-sans-arabic-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-display:swap;font-weight:500;src:url(../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-display:swap;font-weight:500;src:url(../fonts/ibm-plex-sans-arabic-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-display:swap;font-weight:600;src:url(../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-display:swap;font-weight:600;src:url(../fonts/ibm-plex-sans-arabic-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-display:swap;font-weight:700;src:url(../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-display:swap;font-weight:700;src:url(../fonts/ibm-plex-sans-arabic-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px);color-scheme:light}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>مكتب المبيعات وخدمة العملاء</title>
+<meta name="description" content="منصة خاصة لمتابعة العملاء وإقفال الصفقات.">
+<style>
+/* الهوية (٨ نوفمبر ٢٠٢٦، من صور عبدالله): أبيض الثوب، أحمر الشماغ #872C45، فحمي الاستوديو #1D1D1F.
+   لون واحد للتفاعل (الأحمر)، والذهبي للزخرفة فقط. مربعات الشماغ (--check) النمط الوحيد، شريطاً رفيعاً لا خلفية.
+   كل لون رمز. الداكن يعيد تعريف الرموز فقط. الأسماء القديمة (panel, reef, sand, coral) أسماء مستعارة للمساعد. */
+:root {
+  --bg: #F7F6F4;
+  --surface: #FFFFFF;
+  --surface-2: #EFEDE9;
+  --ink: #1D1D1F;
+  --muted: #5A5B59;
+  --line: #E2E0DC;
+  --line-strong: #C9C6C0;
+  --accent: #872C45;
+  --accent-ink: #FFFFFF;
+  --accent-text: #872C45;
+  --accent-soft: #F6EBEE;
+  --ok: #176B3E;
+  --warn: #8A5200;
+  --bad: #AE2A1F;
+  --ok-bg: #E2F3E9;
+  --warn-bg: #FBEFD2;
+  --bad-bg: #F9E0DD;
+  --gold: #A8822E;
+  --check: repeating-conic-gradient(#872C45 0 25%, #FFFFFF 0 50%) 0 0 / 8px 8px;
+  /* أسماء مستعارة */
+  --panel: var(--accent); --panel-ink: var(--accent-ink); --panel-muted: #E8D5DB;
+  --reef: var(--accent); --reef-ink: var(--accent-text);
+  --sand: var(--surface-2); --sand-ink: var(--ink);
+  --coral: var(--accent); --coral-ink: var(--accent-ink);
+  --f-display: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --r-s: 10px; --r-m: 14px; --r-l: 20px;
+  --gutter: max(20px, env(safe-area-inset-left, 0px));
+  --gutter-e: max(20px, env(safe-area-inset-right, 0px));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121213; --surface: #1C1C1E; --surface-2: #26262A; --ink: #EDEDEB; --muted: #A6A7A4; --line: #2C2C30; --line-strong: #45454A;
+    --accent: #A3375A; --accent-ink: #FFFFFF; --accent-text: #EE9AB2; --accent-soft: #3A1E27; --panel-muted: #3A1E27; --gold: #C9A24A;
+    --ok: #5FD296; --warn: #F2B95F; --bad: #FF8E80; --ok-bg: #12331F; --warn-bg: #3A2C0F; --bad-bg: #3D1814; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121213; --surface: #1C1C1E; --surface-2: #26262A; --ink: #EDEDEB; --muted: #A6A7A4; --line: #2C2C30; --line-strong: #45454A;
+  --accent: #A3375A; --accent-ink: #FFFFFF; --accent-text: #EE9AB2; --accent-soft: #3A1E27; --panel-muted: #3A1E27; --gold: #C9A24A;
+  --ok: #5FD296; --warn: #F2B95F; --bad: #FF8E80; --ok-bg: #12331F; --warn-bg: #3A2C0F; --bad-bg: #3D1814; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.7;
+  padding-inline: var(--gutter) var(--gutter-e); margin: 0; }
+h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 700; line-height: 1.3; margin: 0; text-wrap: balance; letter-spacing: 0; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.num, .en { font-variant-numeric: tabular-nums; }
+.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.wrap { max-width: 1160px; margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* الأزرار */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px;
+  border-radius: var(--r-s); border: 1px solid var(--ink); background: transparent; font-weight: 600; font-size: 16px; cursor: pointer;
+  text-decoration: none; transition: background-color .15s ease, border-color .15s ease; color: var(--ink); }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { background: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
+.btn.dark { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.sm { min-height: 40px; padding: 0 16px; font-size: 14px; }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; pointer-events: none; }
+
+/* العلامة: «ح» أبيض على فحمي، وتحته شريط مربعات الشماغ */
+.mark { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #1D1D1F; position: relative; overflow: hidden; padding-bottom: 10%;
+  color: #FFFFFF; font-family: var(--f-display); font-weight: 700; font-size: 24px; line-height: 1; flex: none; }
+.mark::after { content: ''; position: absolute; inset-inline: 22%; bottom: 14%; height: 12%; background: var(--check); background-size: 4px 4px; border-radius: 1px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand b { font-weight: 700; font-size: 18px; line-height: 1.2; display: block; }
+.brand small { color: var(--muted); font-size: 13px; display: block; line-height: 1.3; }
+
+/* نماذج */
+label.f { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+.in { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: var(--r-s); border: 1px solid var(--line-strong);
+  background: var(--surface); font-weight: 400; font-size: 16px; }
+textarea.in { min-height: 112px; resize: vertical; }
+.in:focus-visible { border-color: var(--accent); outline-offset: 0; }
+.chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: var(--surface-2); color: var(--ink); white-space: nowrap; border: 1px solid var(--line); }
+.chip.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.chip.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+.chip.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.hide { display: none !important; }
+.toast { position: fixed; inset-inline: var(--gutter) var(--gutter-e); inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px)); margin-inline: auto;
+  max-width: 420px; background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: var(--r-m);
+  z-index: 60; text-align: center; font-weight: 600; font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+header.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:14px}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-block-end:18px}
+nav.tabs .btn[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:16px;margin-block-end:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.item{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-s);padding:12px 14px;margin-block-end:8px;cursor:pointer;min-height:56px}
+.muted{color:var(--muted);font-size:14px}
+.log{border-inline-start:3px solid var(--line-strong);padding-inline-start:12px;margin-block-end:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.log.in{border-color:var(--accent)}
+.auth{max-width:420px;margin:8vh auto}
+.auth form{display:grid;gap:14px}
+h1{font-size:24px;margin-block-end:12px}
+h2{font-size:19px;margin-block-end:10px}
+.err{color:var(--bad);font-weight:600;min-height:24px}
+</style></head><body>
+<div class="wrap"><div id="app"></div></div>
+<div class="toast hide" id="toast" role="status"></div>
+<script>
+(() => {
+  'use strict';
+// منطق منصة المبيعات وخدمة العملاء. نقيّ: لا متصفح ولا شبكة. يُختبر في Node ويُدمج في crm.html عند البناء.
+// قاعدة الدمج نفسها: كل تصدير يبدأ السطر بكلمة export، ولا import.
+const CRM_STAGES = ['new', 'contacted', 'interested', 'offer', 'won', 'lost'];
+const CRM_STAGE_AR = { new: 'جديد', contacted: 'تواصلنا', interested: 'مهتم', offer: 'عرض سعر', won: 'أُقفلت', lost: 'لم تتم' };
+const CRM_STATUS_AR = { trial: 'تجربة', active: 'مشترك', paused: 'موقوف', ended: 'منتهٍ' };
+const CRM_TYPE_AR = { in: 'رسالة من العميل', out: 'رسالة منا', call: 'مكالمة', note: 'ملاحظة', stage: 'تغيير المرحلة' };
+
+const crmToday = (now = new Date()) => new Date(now.getTime() + 3 * 3600 * 1000).toISOString().slice(0, 10); // بتوقيت السعودية
+const addDays = (ymd, n) => { const d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const isDue = (c, today) => !!c.next_follow_at && c.next_follow_at <= today && !c.do_not_contact && c.stage !== 'won' && c.stage !== 'lost';
+const renewsSoon = (co, today) => !!co.renews_on && (co.status === 'active' || co.status === 'trial') && co.renews_on <= addDays(today, 7);
+
+const latinDigits = s => String(s).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6F0);
+// جوال سعودي يتوحد إلى 05xxxxxxxx. غيره يبقى أرقاماً دولية. القصير أو الفارغ: null.
+const crmPhone = raw => {
+  let s = latinDigits(raw || '').replace(/[^\d+]/g, '');
+  if (s.startsWith('+')) s = s.slice(1); else if (s.startsWith('00')) s = s.slice(2);
+  if (/^9665\d{8}$/.test(s)) s = '0' + s.slice(3); else if (/^5\d{8}$/.test(s)) s = '0' + s;
+  return /^\d{8,15}$/.test(s) ? s : null;
+};
+const crmWaLink = (phone, text) => {
+  const p = crmPhone(phone); if (!p) return null;
+  const intl = /^05\d{8}$/.test(p) ? '966' + p.slice(1) : p;
+  return 'https://wa.me/' + intl + (text ? '?text=' + encodeURIComponent(text) : '');
+};
+const fillTemplate = (body, c, me) => String(body || '').split('{الاسم}').join(c.name || '').split('{أنا}').join(me || '');
+
+function parseCsv(text) {
+  const s = String(text || '').replace(/^\uFEFF/, ''); const rows = []; let row = [], cell = '', q = false;
+  const first = s.split(/\r?\n/)[0] || ''; const sep = first.split(';').length > first.split(',').length ? ';' : first.includes('\t') ? '\t' : ',';
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (q) { if (ch === '"') { if (s[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === sep) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(cell); cell = ''; if (row.some(x => x.trim())) rows.push(row); row = []; }
+    else cell += ch;
+  }
+  row.push(cell); if (row.some(x => x.trim())) rows.push(row);
+  return rows;
+}
+const HEADS = {
+  name: ['name', 'الاسم', 'اسم العميل', 'contact name', 'contact_name', 'full name', 'lastname', 'last name'],
+  phone: ['phone', 'mobile', 'الجوال', 'الهاتف', 'رقم الجوال', 'phone number'],
+  email: ['email', 'e-mail', 'البريد', 'الايميل', 'الإيميل', 'email_from'],
+  notes: ['notes', 'description', 'ملاحظات'],
+  source: ['source', 'المصدر', 'leadsource', 'lead source'],
+  external_id: ['id', 'external id', 'external_id', 'المعرف'],
+  company: ['company', 'الشركة', 'المحل'],
+};
+// يحوّل ملف CSV إلى جهات اتصال، ويتخطى المكرر بالجوال (ومع الموجود).
+function rowsToContacts(rows, existingPhones = []) {
+  if (rows.length < 2) return { list: [], skipped: 0, error: 'الملف فارغ' };
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const col = k => head.findIndex(h => HEADS[k].includes(h));
+  const ix = Object.fromEntries(Object.keys(HEADS).map(k => [k, col(k)]));
+  if (ix.name < 0 && ix.company < 0) return { list: [], skipped: 0, error: 'لم أجد عمود الاسم' };
+  const seen = new Set(existingPhones.filter(Boolean)); const list = []; let skipped = 0;
+  for (const r of rows.slice(1)) {
+    const get = k => (ix[k] >= 0 ? String(r[ix[k]] || '').trim() : '');
+    const name = (get('name') || get('company')).slice(0, 160); const phone = crmPhone(get('phone'));
+    if (!name || (phone && seen.has(phone))) { skipped++; continue; }
+    if (phone) seen.add(phone);
+    list.push({ name, phone, email: get('email') || null, notes: get('notes') || null, source: get('source') || 'استيراد ملف', external_id: get('external_id') || null });
+  }
+  return { list, skipped };
+}
+
+// خلية تبدأ برمز معادلة تُحيَّد، فلا ينفّذها Excel عند فتح الملف.
+const cell = v => { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const toCsv = rows => '\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
+const SF_STATUS = { new: 'Open - Not Contacted', contacted: 'Working - Contacted', interested: 'Working - Contacted', offer: 'Working - Contacted', won: 'Closed - Converted', lost: 'Closed - Not Converted' };
+const EXPORTS = {
+  general: { label: 'عام (Excel / الأمين)', head: ['الاسم', 'الجوال', 'البريد', 'المرحلة', 'القيمة', 'المتابعة', 'المصدر', 'ملاحظات'],
+    row: c => [c.name, c.phone, c.email, CRM_STAGE_AR[c.stage], c.value, c.next_follow_at, c.source, c.notes] },
+  odoo: { label: 'Odoo CRM', head: ['name', 'contact_name', 'phone', 'email_from', 'expected_revenue', 'description'],
+    row: c => [c.name, c.name, c.phone, c.email, c.value, c.notes] },
+  salesforce: { label: 'Salesforce Leads', head: ['LastName', 'Company', 'Phone', 'Email', 'Status', 'LeadSource', 'Description'],
+    row: (c, company) => [c.name, company || c.name, c.phone, c.email, SF_STATUS[c.stage], c.source, c.notes] },
+};
+const exportCsv = (kind, contacts, companyName) => { const e = EXPORTS[kind]; return toCsv([e.head, ...contacts.map(c => e.row(c, companyName))]); };
+
+const FROM_ASSISTANT = { candidate: 'new', demo_ready: 'new', sent: 'contacted', auto_reply: 'contacted', human_reply: 'interested', interested: 'interested', quoted: 'offer', deposit: 'won', delivering: 'won', won: 'won', not_now: 'lost', rejected: 'lost' };
+function assistantLeads(leads, existingPhones = []) {
+  const seen = new Set(existingPhones.filter(Boolean)); const list = [];
+  for (const l of Array.isArray(leads) ? leads : []) {
+    const name = String(l.name || '').trim().slice(0, 160); const phone = crmPhone(l.phone);
+    if (!name || (phone && seen.has(phone))) continue;
+    if (phone) seen.add(phone);
+    list.push({ name, phone, source: 'مساعد عبدالله', stage: FROM_ASSISTANT[l.stage] || 'new', do_not_contact: !!l.do_not_contact, notes: [l.city, l.district].filter(Boolean).join('، ') || null });
+  }
+  return list;
+}
+
+  const CLOUD = {"url":"https://qivnzxxcwwzptnvnkaui.supabase.co","key":"sb_publishable_FNpRJONGddFeEowMQunOBg_2mhu8MRe","domain":"abdullah-studio.app"};
+  const $ = s => document.querySelector(s);
+  const app = $('#app');
+  const h = (tag, attrs, ...kids) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'value') el.value = v;
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(k));
+    return el;
+  };
+  let toastT;
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), 3500); };
+
+  /* ═════ السحابة: الجلسة في الذاكرة وحدها ═════ */
+  let sess = null;
+  async function call(path, { method = 'GET', body, prefer } = {}) {
+    if (sess && Date.now() > sess.exp - 60e3) await token('refresh_token', { refresh_token: sess.refresh });
+    const headers = { apikey: CLOUD.key, 'Content-Type': 'application/json' };
+    if (sess) headers.Authorization = 'Bearer ' + sess.access;
+    if (prefer) headers.Prefer = prefer;
+    const r = await fetch(CLOUD.url + path, { method, headers, body: body && JSON.stringify(body) });
+    let data = null; try { data = await r.json(); } catch (e) { /* بلا جسم */ }
+    if (!r.ok) { const e = new Error((data && (data.error || data.msg || data.message || data.error_description)) || 'HTTP ' + r.status); e.status = r.status; e.code = data && data.code; throw e; }
+    return data;
+  }
+  async function token(grant, body) {
+    const r = await fetch(CLOUD.url + '/auth/v1/token?grant_type=' + grant, { method: 'POST', headers: { apikey: CLOUD.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const t = await r.json().catch(() => null);
+    if (!r.ok) { const e = new Error('auth'); e.status = r.status; throw e; }
+    sess = { access: t.access_token, refresh: t.refresh_token, user: t.user, exp: Date.now() + (t.expires_in || 3600) * 1000 };
+  }
+  const emailOf = u => { u = u.trim().toLowerCase(); return u.includes('@') ? u : u + '@' + CLOUD.domain; };
+
+  /* ═════ البيانات ═════ */
+  let D = null; // { ws, me, members, companies, contacts, templates }
+  const ui = { tab: 'today', open: null, scope: 'ours', stage: '', q: '', company: null, invite: '' };
+  // PostgREST يرجّع ١٠٠٠ صف كحد أقصى: نقرأ على صفحات حتى لا يختفي أحد بصمت.
+  async function all(path) {
+    const out = [];
+    for (let from = 0; ; from += 1000) { const part = await call(path + '&limit=1000&offset=' + from); out.push(...part); if (part.length < 1000) return out; }
+  }
+  async function load() {
+    const [members, ws] = await Promise.all([call('/rest/v1/members?select=workspace_id,user_id,display_name,role'), call('/rest/v1/workspaces?select=id,name')]);
+    const me = members.find(m => m.user_id === sess.user.id);
+    if (!me) { D = null; return false; }
+    const q = '&workspace_id=eq.' + me.workspace_id;
+    const [companies, contacts, templates] = await Promise.all([
+      all('/rest/v1/companies?select=*&order=created_at.desc' + q), all('/rest/v1/contacts?select=*&order=updated_at.desc,id' + q), all('/rest/v1/templates?select=*&order=title' + q)]);
+    D = { ws: ws.find(w => w.id === me.workspace_id), me, members: members.filter(m => m.workspace_id === me.workspace_id), companies, contacts, templates };
+    return true;
+  }
+  const insert = (table, row) => call('/rest/v1/' + table, { method: 'POST', body: row, prefer: 'return=representation' });
+  const update = (table, id, row) => call('/rest/v1/' + table + '?id=eq.' + id, { method: 'PATCH', body: row, prefer: 'return=representation' });
+  const remove = (table, id) => call('/rest/v1/' + table + '?id=eq.' + id, { method: 'DELETE' });
+  // ينفّذ عملية ثم يعيد القراءة والرسم. الخطأ يظهر ولا يُبتلع.
+  async function act(fn, done) {
+    try { await fn(); await load(); render(); if (done) toast(done); }
+    catch (e) { toast(e.code === '23505' ? 'هذا الجوال مسجّل من قبل' : 'تعذّر التنفيذ: ' + e.message); }
+  }
+  const field = (label, name, opts = {}) => h('label', { class: 'f' }, label,
+    opts.options ? h('select', { class: 'in', name }, opts.options.map(([v, t]) => h('option', { value: v, selected: String(v) === String(opts.value ?? '') }, t)))
+      : opts.area ? h('textarea', { class: 'in', name, maxlength: 2000 }, opts.value || '')
+      : h('input', { class: 'in', name, type: opts.type || 'text', value: opts.value ?? '', required: opts.required, autocomplete: opts.auto || 'off', min: opts.type === 'number' ? 0 : null }));
+  const values = form => Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v).trim() || null]));
+  const submit = fn => e => { e.preventDefault(); const f = e.currentTarget; const b = f.querySelector('[type=submit]'); b.disabled = true; Promise.resolve(fn(values(f), f)).finally(() => { b.disabled = false; }); };
+
+  /* ═════ الدخول والانضمام ═════ */
+  const brand = () => h('div', { class: 'brand' }, h('span', { class: 'mark', 'aria-hidden': 'true' }, 'ح'), h('div', {}, h('b', {}, 'مكتب المبيعات'), h('small', {}, D ? D.ws.name : 'متابعة العملاء وخدمتهم')));
+  function authView(msg) {
+    const code = (location.hash.match(/^#join=([A-Za-z0-9]+)/) || [])[1];
+    const err = h('p', { class: 'err', role: 'alert' }, msg || '');
+    const form = code
+      ? h('form', { onsubmit: submit(async (v, f) => {
+        if (f.password.value !== f.password2.value) { err.textContent = 'الرمزان غير متطابقين'; return; }
+        if (f.password.value.length < 10) { err.textContent = 'رمز المرور ١٠ خانات على الأقل'; return; }
+        try {
+          await call('/functions/v1/join', { method: 'POST', body: { code, username: v.username, name: v.name, password: f.password.value } });
+          history.replaceState(null, '', location.pathname); await token('password', { email: emailOf(v.username), password: f.password.value }); await load(); render();
+        } catch (e) { err.textContent = { code: 'الدعوة غير صالحة أو مستعملة أو انتهت', username: 'اسم المستخدم: حروف إنجليزية صغيرة وأرقام، ٣ على الأقل', username_taken: 'اسم المستخدم مأخوذ', password: 'رمز المرور من ١٠ إلى ٧٢ خانة' }[e.message] || 'تعذّر الانضمام'; }
+      }) },
+        field('اسمك', 'name', { required: true }), field('اسم المستخدم (إنجليزي)', 'username', { required: true, auto: 'username' }),
+        field('رمز المرور (١٠ خانات على الأقل)', 'password', { type: 'password', required: true, auto: 'new-password' }),
+        field('أعد الرمز', 'password2', { type: 'password', required: true, auto: 'new-password' }), err, h('button', { class: 'btn primary', type: 'submit' }, 'إنشاء حسابي'))
+      : h('form', { onsubmit: submit(async (v, f) => {
+        err.textContent = '';
+        try { await token('password', { email: emailOf(v.username || ''), password: f.password.value }); if (!await load()) { sess = null; authView('حسابك غير مضاف للمكتب. اطلب دعوة.'); return; } render(); }
+        catch (e) { sess = null; err.textContent = e.status === 400 ? 'اسم المستخدم أو رمز المرور غير صحيح' : 'تعذّر الاتصال. حاول ثانية.'; }
+      }) },
+        field('اسم المستخدم', 'username', { required: true, auto: 'username' }), field('رمز المرور', 'password', { type: 'password', required: true, auto: 'current-password' }),
+        err, h('button', { class: 'btn primary', type: 'submit' }, 'دخول'));
+    app.replaceChildren(h('main', { class: 'auth' }, brand(), h('div', { class: 'card', style: 'margin-top:18px' }, h('h1', {}, code ? 'انضم للمكتب' : 'الدخول'), form)));
+  }
+
+  /* ═════ العروض ═════ */
+  const companyName = id => (D.companies.find(c => c.id === id) || {}).name || '';
+  const memberName = id => (D.members.find(m => m.user_id === id) || {}).display_name || '';
+  const chip = c => h('span', { class: 'chip ' + (c.stage === 'won' ? 'ok' : c.stage === 'lost' ? 'bad' : isDue(c, crmToday()) ? 'warn' : '') }, CRM_STAGE_AR[c.stage]);
+  const contactRow = c => h('button', { class: 'item', type: 'button', onclick: () => { ui.open = c.id; render(); } },
+    h('span', {}, h('b', {}, c.name), h('div', { class: 'muted' }, [c.company_id ? companyName(c.company_id) : '', c.next_follow_at ? 'متابعة ' + c.next_follow_at : '', memberName(c.owner_id)].filter(Boolean).join(' · '))), chip(c));
+  const list = (items, empty) => items.length ? items : h('p', { class: 'muted' }, empty);
+
+  function todayView() {
+    const t = crmToday(); const due = D.contacts.filter(c => isDue(c, t)); const soon = D.companies.filter(c => renewsSoon(c, t));
+    const stat = (n, l) => h('div', { class: 'card' }, h('h2', {}, String(n)), h('div', { class: 'muted' }, l));
+    return [h('h1', {}, 'اليوم'),
+      h('div', { class: 'grid' }, stat(due.length, 'متابعة مستحقة'), stat(D.contacts.filter(c => ['interested', 'offer'].includes(c.stage)).length, 'صفقة مفتوحة'),
+        stat(D.companies.filter(c => c.status === 'active').length, 'شركة مشتركة'), stat(D.companies.filter(c => c.status === 'active').reduce((s, c) => s + Number(c.monthly_fee || 0), 0).toLocaleString('en'), 'ريال شهرياً')),
+      h('h2', {}, 'متابعات مستحقة'), list(due.slice(0, 100).map(contactRow), 'لا متابعات مستحقة.'),
+      soon.length ? [h('h2', {}, 'تجديد خلال أسبوع'), soon.map(c => h('div', { class: 'card' }, c.name + ' · ' + c.renews_on))] : null];
+  }
+
+  function contactsView() {
+    const scoped = D.contacts.filter(c => ui.scope === 'all' ? true : ui.scope === 'ours' ? !c.company_id : c.company_id === ui.scope);
+    const out = h('div');
+    const draw = () => {
+      const q = ui.q.trim().toLowerCase();
+      const rows = scoped.filter(c => (!ui.stage || c.stage === ui.stage) && (!q || (c.name + ' ' + (c.phone || '')).toLowerCase().includes(q)));
+      out.replaceChildren(h('p', { class: 'muted' }, rows.length + ' جهة'), ...[list(rows.slice(0, 200).map(contactRow), 'لا توجد جهات هنا بعد.')].flat());
+    };
+    draw();
+    const sel = (label, key, options) => h('label', { class: 'f' }, label, h('select', { class: 'in', onchange: e => { ui[key] = e.target.value; render(); } }, options.map(([v, t]) => h('option', { value: v, selected: ui[key] === v }, t))));
+    return [h('h1', {}, 'العملاء'),
+      h('div', { class: 'grid card' }, sel('لمن', 'scope', [['ours', 'مبيعاتنا'], ...D.companies.map(c => [c.id, 'عملاء ' + c.name]), ['all', 'الكل']]),
+        sel('المرحلة', 'stage', [['', 'كل المراحل'], ...CRM_STAGES.map(s => [s, CRM_STAGE_AR[s]])]),
+        h('label', { class: 'f' }, 'بحث', h('input', { class: 'in', type: 'search', value: ui.q, oninput: e => { ui.q = e.target.value; draw(); } }))),
+      h('details', { class: 'card' }, h('summary', {}, 'إضافة جهة'), h('form', { class: 'grid', onsubmit: submit(v => {
+        if (v.phone && !crmPhone(v.phone)) { toast('رقم الجوال غير صحيح'); return; }
+        return act(() => insert('contacts', { workspace_id: D.me.workspace_id, company_id: ui.scope === 'ours' || ui.scope === 'all' ? null : ui.scope, name: v.name, phone: crmPhone(v.phone), source: v.source, owner_id: D.me.user_id }), 'أُضيفت');
+      }) }, field('الاسم', 'name', { required: true }), field('الجوال', 'phone', { type: 'tel' }), field('المصدر', 'source'), h('button', { class: 'btn primary', type: 'submit' }, 'إضافة'))),
+      out];
+  }
+
+  function contactView(c) {
+    const logBox = h('div', {}, h('p', { class: 'muted' }, 'جارٍ تحميل السجل...'));
+    call('/rest/v1/activities?select=*&order=at.desc&limit=200&contact_id=eq.' + c.id).then(rows => {
+      logBox.replaceChildren(...(rows.length ? rows.map(a => h('div', { class: 'log ' + a.type }, h('div', { class: 'muted' }, CRM_TYPE_AR[a.type] + ' · ' + new Date(a.at).toLocaleString('ar-SA-u-ca-gregory-nu-latn') + (a.by_id ? ' · ' + memberName(a.by_id) : '')), a.body)) : [h('p', { class: 'muted' }, 'لا سجل بعد.')]));
+    }).catch(() => logBox.replaceChildren(h('p', { class: 'err' }, 'تعذّر تحميل السجل')));
+    const addLog = (type, body) => insert('activities', { workspace_id: c.workspace_id, contact_id: c.id, type, body, by_id: D.me.user_id });
+    const msg = h('textarea', { class: 'in', maxlength: 2000, placeholder: 'اكتب الرسالة، أو اختر رداً جاهزاً. {الاسم} و{أنا} تتعبأ.' });
+    const send = () => {
+      const text = fillTemplate(msg.value, c, D.me.display_name).trim();
+      if (c.do_not_contact) return toast('هذه الجهة معلّمة: لا تراسلها');
+      if (!text) return toast('اكتب الرسالة أولاً');
+      const url = crmWaLink(c.phone, text); if (!url) return toast('لا يوجد جوال صحيح');
+      window.open(url, '_blank', 'noopener');
+      act(async () => { await addLog('out', text); if (c.stage === 'new') await update('contacts', c.id, { stage: 'contacted', updated_at: new Date().toISOString() }); }, 'سُجّلت. أرسلها من واتساب.');
+    };
+    return [h('button', { class: 'btn sm', type: 'button', onclick: () => { ui.open = null; render(); } }, 'رجوع'),
+      h('h1', { style: 'margin-top:14px' }, c.name), h('div', { class: 'row' }, chip(c), h('span', { class: 'ltr muted' }, c.phone || ''), c.do_not_contact ? h('span', { class: 'chip bad' }, 'لا تراسله') : null),
+      h('div', { class: 'card', style: 'margin-top:12px' }, h('h2', {}, 'رد على العميل'),
+        D.templates.length ? h('label', { class: 'f' }, 'رد جاهز', h('select', { class: 'in', onchange: e => { const t = D.templates.find(x => x.id === e.target.value); if (t) msg.value = fillTemplate(t.body, c, D.me.display_name); } }, h('option', { value: '' }, 'اختر'), D.templates.map(t => h('option', { value: t.id }, t.title)))) : null,
+        msg, h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn primary', type: 'button', onclick: send }, 'فتح واتساب وتسجيلها'))),
+      h('form', { class: 'card', onsubmit: submit(v => act(() => addLog(v.type, v.body), 'سُجّل')) }, h('h2', {}, 'سجّل ما صار'),
+        h('div', { class: 'grid' }, field('النوع', 'type', { options: [['in', CRM_TYPE_AR.in], ['call', CRM_TYPE_AR.call], ['note', CRM_TYPE_AR.note]] })), field('التفاصيل', 'body', { area: true }), h('button', { class: 'btn', type: 'submit', style: 'margin-top:10px' }, 'تسجيل')),
+      h('form', { class: 'card', onsubmit: submit((v, f) => {
+        if (v.phone && !crmPhone(v.phone)) { toast('رقم الجوال غير صحيح'); return; }
+        const row = { name: v.name, phone: crmPhone(v.phone), email: v.email, stage: v.stage, value: v.value, next_follow_at: v.next_follow_at, owner_id: v.owner_id, notes: v.notes, do_not_contact: f.do_not_contact.checked, updated_at: new Date().toISOString() };
+        return act(async () => { await update('contacts', c.id, row); if (row.stage !== c.stage) await addLog('stage', CRM_STAGE_AR[c.stage] + ' ← ' + CRM_STAGE_AR[row.stage]); }, 'حُفظ');
+      }) }, h('h2', {}, 'البيانات والمتابعة'), h('div', { class: 'grid' },
+        field('الاسم', 'name', { value: c.name, required: true }), field('الجوال', 'phone', { value: c.phone, type: 'tel' }), field('البريد', 'email', { value: c.email, type: 'email' }),
+        field('المرحلة', 'stage', { value: c.stage, options: CRM_STAGES.map(s => [s, CRM_STAGE_AR[s]]) }), field('القيمة (ريال)', 'value', { value: c.value, type: 'number' }),
+        field('موعد المتابعة', 'next_follow_at', { value: c.next_follow_at, type: 'date' }),
+        field('المسؤول', 'owner_id', { value: c.owner_id || '', options: [['', 'بلا'], ...D.members.map(m => [m.user_id, m.display_name])] })),
+        field('ملاحظات', 'notes', { value: c.notes, area: true }),
+        h('label', { class: 'row', style: 'margin-top:10px;min-height:44px' }, h('input', { type: 'checkbox', name: 'do_not_contact', checked: c.do_not_contact }), 'طلب ألا نراسله'),
+        h('button', { class: 'btn primary', type: 'submit', style: 'margin-top:10px' }, 'حفظ')),
+      h('div', { class: 'card' }, h('h2', {}, 'السجل'), logBox)];
+  }
+
+  function companiesView() {
+    const form = co => h('form', { onsubmit: submit(v => {
+      const row = { name: v.name, sector: v.sector, contact_name: v.contact_name, phone: v.phone, plan: v.plan, monthly_fee: v.monthly_fee, status: v.status, renews_on: v.renews_on, notes: v.notes };
+      return act(() => co ? update('companies', co.id, row) : insert('companies', Object.assign({ workspace_id: D.me.workspace_id }, row)), 'حُفظ');
+    }) }, h('div', { class: 'grid' },
+      field('اسم الشركة', 'name', { value: co && co.name, required: true }), field('النشاط', 'sector', { value: co && co.sector }), field('مسؤول التواصل', 'contact_name', { value: co && co.contact_name }),
+      field('الجوال', 'phone', { value: co && co.phone, type: 'tel' }), field('الخطة', 'plan', { value: co && co.plan }), field('الرسوم الشهرية (ريال)', 'monthly_fee', { value: co && co.monthly_fee, type: 'number' }),
+      field('الحالة', 'status', { value: co ? co.status : 'trial', options: Object.entries(CRM_STATUS_AR) }), field('التجديد', 'renews_on', { value: co && co.renews_on, type: 'date' })),
+      field('ملاحظات', 'notes', { value: co && co.notes, area: true }), h('button', { class: 'btn primary', type: 'submit', style: 'margin-top:10px' }, 'حفظ'));
+    return [h('h1', {}, 'الشركات المشتركة'), h('details', { class: 'card' }, h('summary', {}, 'إضافة شركة'), form(null)),
+      list(D.companies.map(co => h('details', { class: 'card' }, h('summary', {}, h('b', {}, co.name), ' · ', CRM_STATUS_AR[co.status], ' · ', D.contacts.filter(c => c.company_id === co.id).length + ' عميل'),
+        form(co), h('button', { class: 'btn sm', type: 'button', style: 'margin-top:10px', onclick: () => { ui.scope = co.id; ui.tab = 'contacts'; render(); } }, 'عملاء هذه الشركة'))), 'أضف أول شركة تشترك معكم.')];
+  }
+
+  function templatesView() {
+    return [h('h1', {}, 'ردود جاهزة'),
+      h('form', { class: 'card', onsubmit: submit(v => act(() => insert('templates', { workspace_id: D.me.workspace_id, title: v.title, body: v.body }), 'أُضيف')) },
+        field('العنوان', 'title', { required: true }), field('النص ({الاسم} و{أنا} تتعبأ)', 'body', { area: true }), h('button', { class: 'btn primary', type: 'submit', style: 'margin-top:10px' }, 'إضافة')),
+      list(D.templates.map(t => h('div', { class: 'card' }, h('b', {}, t.title), h('div', { class: 'log' }, t.body),
+        h('button', { class: 'btn sm', type: 'button', onclick: () => { if (confirm('حذف «' + t.title + '»؟')) act(() => remove('templates', t.id), 'حُذف'); } }, 'حذف'))), 'لا ردود بعد.')];
+  }
+
+  async function makeInvite() {
+    const code = [...crypto.getRandomValues(new Uint8Array(20))].map(b => b.toString(16).padStart(2, '0')).join('');
+    const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code)))].map(b => b.toString(16).padStart(2, '0')).join('');
+    await insert('invites', { workspace_id: D.me.workspace_id, code_hash: hash });
+    ui.invite = location.origin + location.pathname + '#join=' + code;
+  }
+  function teamView() {
+    const owner = D.me.role === 'owner';
+    return [h('h1', {}, 'الفريق'),
+      D.members.map(m => h('div', { class: 'card row between' }, h('span', {}, h('b', {}, m.display_name), ' ', h('span', { class: 'muted' }, m.role === 'owner' ? 'المالك' : 'عضو')),
+        owner && m.role !== 'owner' ? h('button', { class: 'btn sm', type: 'button', onclick: () => { if (confirm('إزالة ' + m.display_name + ' من المكتب؟')) act(() => call('/rest/v1/members?user_id=eq.' + m.user_id + '&workspace_id=eq.' + D.me.workspace_id, { method: 'DELETE' }), 'أُزيل'); } }, 'إزالة') : null)),
+      owner ? h('div', { class: 'card' }, h('h2', {}, 'دعوة شريك أو مساعد'), h('p', { class: 'muted' }, 'رابط يُستعمل مرة واحدة وينتهي بعد ٣ أيام. صاحبه يختار رمز مروره بنفسه، ويشوف كل بيانات المكتب.'),
+        h('button', { class: 'btn primary', type: 'button', onclick: () => act(makeInvite) }, 'إنشاء رابط دعوة'),
+        ui.invite ? [h('input', { class: 'in ltr', readonly: true, 'aria-label': 'رابط الدعوة', value: ui.invite, style: 'margin-top:10px' }), h('button', { class: 'btn sm', type: 'button', style: 'margin-top:8px', onclick: () => navigator.clipboard.writeText(ui.invite).then(() => toast('نُسخ الرابط')) }, 'نسخ')] : null) : null];
+  }
+
+  const download = (name, text) => { const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+  const insertMany = async rows => { for (let i = 0; i < rows.length; i += 200) await insert('contacts', rows.slice(i, i + 200)); };
+  // القيود تمنع تكرار الجوال داخل نفس النطاق، فنستبعد الموجود قبل الإدخال.
+  const phonesIn = company => D.contacts.filter(c => (c.company_id || null) === company).map(c => c.phone);
+  const stamp = company => c => Object.assign({ workspace_id: D.me.workspace_id, company_id: company, owner_id: D.me.user_id, stage: 'new', do_not_contact: false }, c);
+  function dataView() {
+    const scope = h('select', { class: 'in' }, h('option', { value: '' }, 'مبيعاتنا'), D.companies.map(c => h('option', { value: c.id }, 'عملاء ' + c.name)));
+    const rowsOf = () => D.contacts.filter(c => (c.company_id || '') === scope.value);
+    return [h('h1', {}, 'استيراد وتصدير'), h('div', { class: 'card' }, h('label', { class: 'f' }, 'لمن', scope)),
+      h('div', { class: 'card' }, h('h2', {}, 'تصدير'), h('div', { class: 'row' }, Object.entries(EXPORTS).map(([k, e]) => h('button', { class: 'btn', type: 'button', onclick: () => download(k + '-' + crmToday() + '.csv', exportCsv(k, rowsOf(), companyName(scope.value))) }, e.label)))),
+      h('div', { class: 'card' }, h('h2', {}, 'استيراد ملف CSV'), h('p', { class: 'muted' }, 'من Excel أو أودو أو سيلس فورس. يلزم عمود «الاسم» أو Name، والمكرر بالجوال يُتخطى.'),
+        h('input', { class: 'in', type: 'file', accept: '.csv,text/csv', 'aria-label': 'ملف CSV', onchange: async e => {
+          const f = e.target.files[0]; if (!f) return; const company = scope.value || null;
+          const r = rowsToContacts(parseCsv(await f.text()), phonesIn(company));
+          if (r.error) return toast(r.error);
+          if (confirm('استيراد ' + r.list.length + ' جهة (تُخطيت ' + r.skipped + ')؟')) act(() => insertMany(r.list.map(stamp(company))), 'تم الاستيراد');
+          e.target.value = '';
+        } })),
+      h('div', { class: 'card' }, h('h2', {}, 'من «مساعد عبدالله»'), h('p', { class: 'muted' }, 'ينسخ عملاءك الحاليين في المساعد إلى مبيعاتنا. لا يغيّر المساعد.'),
+        h('button', { class: 'btn', type: 'button', onclick: async () => {
+          try {
+            const rows = await call('/rest/v1/app_state?select=data&user_id=eq.' + sess.user.id);
+            const found = assistantLeads(rows[0] && rows[0].data && rows[0].data.leads, phonesIn(null));
+            if (!found.length) return toast('لا يوجد جديد في حسابك بالمساعد');
+            if (confirm('نسخ ' + found.length + ' عميل إلى المكتب؟ سيراهم كل أعضاء الفريق.')) act(() => insertMany(found.map(stamp(null))), 'تم النسخ');
+          } catch (e) { toast('تعذّرت القراءة'); }
+        } }, 'نسخ العملاء'))];
+  }
+
+  const TABS = [['today', 'اليوم', todayView], ['contacts', 'العملاء', contactsView], ['companies', 'الشركات', companiesView], ['templates', 'ردود جاهزة', templatesView], ['team', 'الفريق', teamView], ['data', 'البيانات', dataView]];
+  function render() {
+    if (!sess || !D) return authView();
+    const open = ui.open && D.contacts.find(c => c.id === ui.open);
+    const view = open ? contactView(open) : TABS.find(t => t[0] === ui.tab)[2]();
+    app.replaceChildren(
+      h('header', { class: 'top' }, brand(), h('div', { class: 'row' }, h('span', { class: 'muted' }, D.me.display_name),
+        h('button', { class: 'btn sm', type: 'button', onclick: () => act(async () => {}, 'حُدّثت') }, 'تحديث'),
+        h('button', { class: 'btn sm', type: 'button', onclick: async () => { try { await call('/auth/v1/logout?scope=local', { method: 'POST' }); } catch (e) { /* نخرج على أي حال */ } sess = null; D = null; ui.invite = ''; ui.open = null; authView(); } }, 'خروج'))),
+      h('nav', { class: 'tabs', 'aria-label': 'الأقسام' }, TABS.map(([k, t]) => h('button', { class: 'btn sm', type: 'button', 'aria-current': k === ui.tab && !open ? 'page' : null, onclick: () => { ui.tab = k; ui.open = null; render(); } }, t))),
+      h('main', {}, ...[view].flat(Infinity).filter(Boolean)));
+  }
+  if (!CLOUD) app.textContent = 'نسخة محلية بلا سحابة.'; else authView();
+})();
+</script>
+</body></html>

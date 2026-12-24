@@ -149,7 +149,7 @@ header.top { position: sticky; inset-block-start: env(safe-area-inset-top, 0px);
   display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px;
   margin-inline: calc(var(--gutter) * -1) calc(var(--gutter-e) * -1); padding-inline: var(--gutter) var(--gutter-e); }
 header.top::after { content: ''; position: absolute; inset-inline: 0; inset-block-end: 0; height: 3px; background: var(--check); background-size: 6px 6px; opacity: .9; }
-.round { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; display: grid; place-items: center; transition: border-color .15s var(--ease); }
+.round { flex: none; min-width: 44px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; display: grid; place-items: center; transition: border-color .15s var(--ease); }
 .round:hover { border-color: var(--line-strong); }
 main { padding-block: 20px 8px; display: grid; gap: 16px; }
 .ic { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; }
@@ -258,7 +258,7 @@ main { padding-block: 20px 8px; display: grid; gap: 16px; }
 .rhead .t { display: grid; flex: 1; min-width: 0; }
 .rhead .t b { font-weight: 600; overflow-wrap: anywhere; }
 .rhead > .ic { color: var(--muted); }
-.rbtns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.rbtns { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; }
 .rbtn { min-height: 44px; padding: 0 4px; font-size: 13px !important; white-space: nowrap; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); font-weight: 600; font-size: 14px; cursor: pointer; transition: background-color .15s var(--ease); }
 .rbtn:hover { background: var(--surface-2); }
 .rbtn.r-interested { border-color: color-mix(in srgb, var(--ok) 45%, transparent); color: var(--ok); }
@@ -358,6 +358,87 @@ const OWNER = {
 };
 
 // الباقات كما في SPEC القسم ٥. الأسعار بالريال. fromPrice = «يبدأ من».
+/* ───── صفحات القطاعات /for/<قطاع>/ (١٨ ديسمبر ٢٠٢٦) ─────
+   كل قطاع صفحة بعرض يخصه، تحمل الباقات المعلنة نفسها. لا أرقام نتائج ولا آراء ولا أعمال مخترعة:
+   النص يصف ما نبنيه فقط. الفئات في CATEGORIES تُربط بقطاع واحد على الأكثر. */
+const SECTORS = {
+  clinics: {
+    categories: ['clinic'],
+    ar: { name: 'العيادات والمراكز الطبية',
+      title: 'موقع لعيادتك يستقبل الحجز على واتساب',
+      meta: ['موقع لعيادتك أو مجمعك الطبي | عبدالله الحربي', 'موقع لعيادتك يعرض التخصصات والأطباء والموقع، وزر حجز يوصلك واتساب بالتخصص المطلوب. أسعار معلنة وتسليم واضح، لعيادات جدة والمملكة.'],
+      lede: 'المريض يبحث عن العيادة في Google ويقارن قبل ما يتصل. موقعك يعرض خدماتك بترتيب، ويخليه يحجز بضغطة بدل ما يشغل خط الاستقبال.',
+      pains: ['المريض يقارن بين عيادات في Google، ومن ما عنده موقع يطلع من القائمة', 'الاستقبال يرد كل يوم على نفس الأسئلة: الأسعار، المواعيد، الموقع', 'التخصصات والأطباء مبعثرة بين حسابات ورسائل بدل مكان واحد مرتب'],
+      gets: ['صفحة لكل تخصص أو خدمة بشرح واضح', 'تعريف بالأطباء والتخصصات بموافقتهم', 'زر حجز يوصل واتساب العيادة برسالة جاهزة فيها التخصص', 'الموقع على الخريطة وساعات الدوام', 'ربط بحساب Google للأعمال', 'سريع على الجوال بالعربي والإنجليزي'],
+      msg: 'أبغى موقع لعيادتي' },
+    en: { name: 'Clinics and medical centers',
+      title: 'A website for your clinic that takes bookings on WhatsApp',
+      meta: ['A website for your clinic or medical center | Abdullah Alharbi', 'A clinic website that lists specialties, doctors and location, with a booking button that reaches you on WhatsApp. Published prices and clear delivery.'],
+      lede: 'Patients search Google and compare clinics before they call. Your site presents your services clearly and lets them book in one tap instead of tying up your reception line.',
+      pains: ['Patients compare clinics on Google, and clinics without a website drop off the list', 'Reception answers the same questions every day: prices, hours, location', 'Specialties and doctors are scattered across accounts and messages instead of one tidy place'],
+      gets: ['A page for each specialty or service with a clear description', 'Doctors and specialties introduced, with their consent', 'A booking button that reaches the clinic on WhatsApp with the specialty already in the message', 'Map location and opening hours', 'Linked to your Google Business profile', 'Fast on mobile, in Arabic and English'],
+      msg: 'I would like a website for my clinic' },
+  },
+  'real-estate': {
+    categories: ['realestate'],
+    ar: { name: 'المكاتب العقارية',
+      title: 'موقع لمكتبك العقاري يعرض عقاراتك ويجيب لك المهتمين',
+      meta: ['موقع لمكتبك العقاري | عبدالله الحربي', 'موقع لمكتب عقار يعرض العقارات بصور ومواصفات وخريطة، وزر استفسار يوصلك واتساب بالعقار نفسه. أسعار معلنة وتسليم واضح.'],
+      lede: 'العميل يشوف عقاراتك متفرقة في السوشال ميديا ويضيع بينها. موقعك يجمعها في مكان واحد باسم مكتبك، وكل عقار يوصل منه المهتم لواتساب بنفس العقار.',
+      pains: ['العقارات منشورة في حسابات متفرقة ويصعب على العميل يرجع لها', 'نفس الأسئلة تتكرر على كل عقار: السعر، المساحة، الحي', 'لما أحد يبحث عن مكتبك في Google ما يلقى صفحة تعرّف فيه'],
+      gets: ['صفحة لكل عقار بصور ومواصفات وسعر وخريطة', 'تصنيف: بيع، إيجار، أراضي، تجاري', 'زر استفسار يوصل واتساب وفي الرسالة العقار نفسه', 'صفحة تعريف بالمكتب ورقم الترخيص إن حبيت تعرضه', 'ربط بحساب Google للأعمال', 'بالعربي والإنجليزي'],
+      msg: 'أبغى موقع لمكتبي العقاري' },
+    en: { name: 'Real estate offices',
+      title: 'A website for your real estate office that brings in interested buyers',
+      meta: ['A website for your real estate office | Abdullah Alharbi', 'A real estate office website listing properties with photos, details and a map, with an inquiry button that reaches you on WhatsApp about that exact property. Published prices.'],
+      lede: 'Buyers see your listings scattered across social accounts and lose track of them. Your site gathers them under your office name, and each property sends interested people to WhatsApp with that property in the message.',
+      pains: ['Listings are posted across different accounts and are hard for clients to come back to', 'The same questions repeat on every listing: price, area, neighbourhood', 'When someone searches for your office on Google, there is no page that introduces it'],
+      gets: ['A page for each property with photos, details, price and a map', 'Categories: sale, rent, land, commercial', 'An inquiry button that reaches WhatsApp with the property in the message', 'An office page with your license number if you want it shown', 'Linked to your Google Business profile', 'In Arabic and English'],
+      msg: 'I would like a website for my real estate office' },
+  },
+  contractors: {
+    categories: ['contracting', 'kitchens'],
+    ar: { name: 'المقاولات والديكور والمطابخ',
+      title: 'موقع لشركتك في المقاولات والديكور يعرض أعمالك',
+      meta: ['موقع لشركة مقاولات أو ديكور | عبدالله الحربي', 'موقع لشركة مقاولات أو ترميم أو ديكور أو مطابخ يعرض أعمالك الحقيقية ويستقبل طلب عرض السعر على واتساب بتفاصيل المشروع.'],
+      lede: 'العميل يطلب عروض من أكثر من شركة، ومن يعرض أعماله بترتيب يكسب الثقة قبل المكالمة. موقعك يعرض مشاريعك ويستقبل طلب العرض بتفاصيله.',
+      pains: ['صور مشاريعك مبعثرة في الجوال والواتساب والعميل ما يشوفها', 'العميل يقارن بين عروض وما عنده سبب يختارك قبل ما يكلمك', 'طلب عرض السعر يوصلك ناقص ولازم تسأل عن كل تفصيل'],
+      gets: ['معرض أعمال بصور مشاريعك الحقيقية وبموافقة أصحابها', 'نموذج طلب عرض سعر: نوع العمل، الحي، المساحة، يوصلك واتساب', 'صفحة لكل خدمة', 'مناطق الخدمة وطرق التواصل', 'ربط بحساب Google للأعمال', 'بالعربي والإنجليزي'],
+      msg: 'أبغى موقع لشركتي' },
+    en: { name: 'Contracting, interiors and kitchens',
+      title: 'A website for your contracting or interiors company that shows your work',
+      meta: ['A website for a contracting or interiors company | Abdullah Alharbi', 'A website for contracting, renovation, interiors or kitchens that shows your real projects and takes quote requests on WhatsApp with the project details.'],
+      lede: 'Clients request quotes from several companies, and the one that presents its work clearly earns trust before the first call. Your site shows your projects and takes quote requests with the details.',
+      pains: ['Project photos sit in phones and chats where clients never see them', 'Clients compare quotes and have no reason to pick you before they talk to you', 'Quote requests reach you incomplete, and you have to ask about every detail'],
+      gets: ['A gallery of your real projects, shown with the owners\' consent', 'A quote request form: type of work, neighbourhood, size, sent to you on WhatsApp', 'A page for each service', 'Service areas and ways to reach you', 'Linked to your Google Business profile', 'In Arabic and English'],
+      msg: 'I would like a website for my company' },
+  },
+  'home-services': {
+    categories: ['ac', 'cleaning', 'pest', 'moving'],
+    ar: { name: 'الخدمات المنزلية (مكيفات، تنظيف، مكافحة حشرات، نقل عفش)',
+      title: 'موقع لخدمتك المنزلية يخلي الزبون يطلبك بضغطة',
+      meta: ['موقع لشركة خدمات منزلية | عبدالله الحربي', 'موقع لشركة تنظيف أو صيانة مكيفات أو مكافحة حشرات أو نقل عفش، فيه زر طلب يوصلك واتساب بنوع الخدمة والحي. أسعار معلنة وتسليم واضح.'],
+      lede: 'الزبون يبحث عن الخدمة وقت ما يحتاجها ويتصل بأول من يلقاه. موقعك يعرض خدماتك ومناطقك، وزر الطلب يوصلك الخدمة والحي بدون ما تسأل.',
+      pains: ['الزبون يتصل بأول رقم يلقاه، ومن ما يظهر في البحث ما ينطلب', 'طلبات تضيع بين المكالمات الفايتة والرسائل', 'الخدمات والمناطق والأسعار تتكرر في كل مكالمة'],
+      gets: ['صفحة تعرض خدماتك ومناطق عملك وأوقاتك', 'زر اطلب الآن يوصل واتساب برسالة جاهزة: الخدمة والحي', 'أسعار تقريبية أو «ابتداءً من» إن حبيت', 'ربط بحساب Google للأعمال', 'سريع على الجوال', 'بالعربي والإنجليزي'],
+      msg: 'أبغى موقع لخدمتي' },
+    en: { name: 'Home services (AC, cleaning, pest control, moving)',
+      title: 'A website for your home service business that lets customers order in one tap',
+      meta: ['A website for a home services company | Abdullah Alharbi', 'A website for a cleaning, AC repair, pest control or moving company, with an order button that reaches you on WhatsApp with the service and neighbourhood. Published prices.'],
+      lede: 'Customers search for a service when they need it and call the first number they find. Your site lists your services and areas, and the order button sends you the service and neighbourhood without questions.',
+      pains: ['Customers call the first number they find, and companies missing from search do not get ordered', 'Requests get lost between missed calls and messages', 'Services, areas and prices come up again on every call'],
+      gets: ['A page listing your services, areas and working hours', 'An order-now button that reaches WhatsApp with the service and neighbourhood already written', 'Approximate or "from" prices if you want them', 'Linked to your Google Business profile', 'Fast on mobile', 'In Arabic and English'],
+      msg: 'I would like a website for my service' },
+  },
+};
+const SECTOR_SLUGS = Object.keys(SECTORS);
+const sectorOfCategory = cat => SECTOR_SLUGS.find(s => SECTORS[s].categories.includes(cat)) || null;
+const sectorPath = slug => '/for/' + slug + '/';
+// رمز الحملة في الرابط (?c=): أحرف لاتينية صغيرة وأرقام وشرطتان فقط، حتى ٤٠ حرفاً. غيره يُهمل.
+const normCampaign = v => { const s = String(v == null ? '' : v).toLowerCase().trim(); return /^[a-z0-9][a-z0-9_-]{0,39}$/.test(s) ? s : ''; };
+// وسم المصدر في آخر رسالة العميل لعبدالله على واتساب: يُعرف منه أي صفحة وحملة جاءت منها.
+const refTag = (...parts) => { const p = parts.map(normCampaign).filter(Boolean); return p.length ? '\n[ref:' + p.join('/') + ']' : ''; };
+
 const PACKAGES = [
   {
     id: 'page', price: 799, fromPrice: false, days: 5, deposit: [50, 50],
@@ -564,7 +645,18 @@ function normSiteUrl(u) {
 }
 // رابط نظيف قصير. الرابط المخصص بالاسم يظهر في واتساب حروفاً مشفّرة طويلة (%D9%85...) فيبدو احتيالاً.
 // الرسالة نفسها تذكر اسم المحل، فلا حاجة له في الرابط.
-const welcomeLink = (lead, siteUrl) => normSiteUrl(siteUrl) + '/hello/';
+// عميل له قطاع: الرابط يفتح صفحة قطاعه مع رمز حملة (القطاع-المدينة-الدفعة) فيظهر مصدر الطلب في رسالة واتساب الواردة.
+// غيره: الصفحة الترحيبية كما كانت.
+const CITY_CODES = { 'جدة': 'jed', 'الرياض': 'ruh', 'مكة': 'mak', 'مكة المكرمة': 'mak', 'المدينة': 'med', 'المدينة المنورة': 'med', 'الدمام': 'dmm', 'الخبر': 'khb', 'الطائف': 'taf', 'أبها': 'abh', 'تبوك': 'tbk', 'بريدة': 'buq', 'حائل': 'hal', 'جازان': 'jaz', 'نجران': 'nej' };
+const campaignOf = lead => {
+  const s = sectorOfCategory(lead && lead.category); if (!s) return '';
+  const city = CITY_CODES[String((lead && lead.city) || '').trim()] || '', b = Number(lead && lead.batch);
+  return normCampaign([s, city, b > 0 && b < 1000 ? 'b' + Math.floor(b) : ''].filter(Boolean).join('-'));
+};
+const welcomeLink = (lead, siteUrl) => {
+  const s = sectorOfCategory(lead && lead.category), c = campaignOf(lead);
+  return normSiteUrl(siteUrl) + (s ? sectorPath(s) + (c ? '?c=' + c : '') : '/hello/');
+};
 const PROFILE_PATH = '/profile.pdf';
 const profileLink = siteUrl => normSiteUrl(siteUrl) + PROFILE_PATH;
 function siteMessage(lead, siteUrl) {
