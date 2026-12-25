@@ -547,6 +547,34 @@ const mdBlocks = src => {
         } }, 'نسخ العملاء'))];
   }
 
+// كرة المساعد: نقاط على كرة تدور بهدوء. كود خاص بنا، بفكرة Agent State Orb من orbui.dev (لم يُنسخ كوده).
+// مع تقليل الحركة ترسم لقطة واحدة ثابتة.
+function assistantOrb(size) {
+  const c = document.createElement('canvas'); c.className = 'orb'; c.setAttribute('aria-hidden', 'true'); c.dataset.state = 'idle';
+  const k = Math.min(window.devicePixelRatio || 1, 2); c.width = c.height = size * k; c.style.width = c.style.height = size + 'px';
+  const g = c.getContext('2d'); if (!g) return c;
+  const N = 150, pts = Array.from({ length: N }, (_, i) => { const y = 1 - (i + .5) * 2 / N, r = Math.sqrt(1 - y * y), a = i * 2.399963; return [Math.cos(a) * r, y, Math.sin(a) * r]; });
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let turn = 0, last = 0, mounted = false;
+  const draw = () => {
+    const busy = c.dataset.state === 'thinking', R = c.width * .42, m = c.width / 2;
+    g.clearRect(0, 0, c.width, c.width);
+    pts.forEach(([x, y, z], i) => {
+      const s = Math.sin(turn), o = Math.cos(turn), X = x * o + z * s, Z = z * o - x * s;
+      const pulse = busy ? 1 + .09 * Math.sin(turn * 5 + y * 5) : 1, d = (Z + 1) / 2;
+      g.globalAlpha = .2 + .8 * d; g.fillStyle = i % 11 === 0 ? '#E9A93C' : '#2D968D';
+      g.beginPath(); g.arc(m + X * R * pulse, m + y * R * pulse, c.width * (.008 + .011 * d), 0, 7); g.fill();
+    });
+  };
+  const tick = now => {
+    if (c.isConnected) mounted = true; else if (mounted) return;
+    if (now - last > 33) { turn += c.dataset.state === 'thinking' ? .05 : .012; last = now; draw(); }
+    requestAnimationFrame(tick);
+  };
+  draw(); if (!still) requestAnimationFrame(tick);
+  return c;
+}
+
 /* ═════ نظام التشغيل: يُدمج داخل نطاق crm.html فيرى h و D و ui و act ═════ */
 const itemsOf = kind => D.items.filter(i => i.kind === kind);
 const addItem = row => insert('items', Object.assign({ workspace_id: D.me.workspace_id, owner_id: D.me.user_id }, row));
@@ -737,16 +765,17 @@ function aiView() {
   const input = h('textarea', { class: 'in', maxlength: 6000, rows: 6 });
   const result = h('textarea', { class: 'in', rows: 10, 'aria-label': 'المسودة' });
   const status = h('p', { class: 'muted', role: 'status' }, 'أفحص المزودين...');
+  const orb = assistantOrb(56);
   call('/functions/v1/ai', { method: 'POST', body: { action: 'status' } }).then(r => { status.textContent = r.ready.length ? 'المزودون المفعّلون: ' + r.ready.join('، ') : 'لا مزود مفعّل بعد: استعمل «نسخ الأمر».'; }).catch(() => { status.textContent = 'خدمة الذكاء غير متاحة الآن: استعمل «نسخ الأمر».'; });
   const run = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
     const key = task.value + '|' + input.value.trim();
     if (aiCache.has(key)) { result.value = aiCache.get(key); return; }
-    run.disabled = true; status.textContent = 'أكتب المسودة...';
+    run.disabled = true; orb.dataset.state = 'thinking'; status.textContent = 'أكتب المسودة...';
     try { const r = await call('/functions/v1/ai', { method: 'POST', body: { task: task.value, text: input.value } }); result.value = r.text; aiCache.set(key, r.text); status.textContent = 'مسودة من ' + r.provider + '. راجعها قبل أي استعمال.'; }
     catch (e) { status.textContent = AI_ERR[e.message] || 'تعذّر الطلب'; }
-    finally { run.disabled = false; }
+    finally { run.disabled = false; orb.dataset.state = 'idle'; }
   } }, 'اكتب المسودة');
-  return [h('h1', {}, 'المساعد الذكي'), h('div', { class: 'card' }, status,
+  return [h('div', { class: 'row' }, orb, h('h1', {}, 'المساعد الذكي')), h('div', { class: 'card' }, status,
     h('label', { class: 'f' }, 'المهمة', task), h('label', { class: 'f' }, 'المعطيات (بلا أرقام أو أسماء حساسة)', input),
     h('div', { class: 'row', style: 'margin-top:10px' }, run, h('button', { class: 'btn', type: 'button', onclick: () => copy('أنت تساعد فريلانسر خدمة عملاء ومبيعات. المهمة: ' + task.selectedOptions[0].textContent + '. لا تخترع أرقاماً ولا وعوداً.\n' + input.value) }, 'نسخ الأمر'))),
     h('div', { class: 'card' }, h('label', { class: 'f' }, 'المسودة', result), h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn sm', type: 'button', onclick: () => copy(result.value) }, 'نسخ'),

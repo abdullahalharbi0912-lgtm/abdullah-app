@@ -349,6 +349,34 @@ textarea.code { font-family: var(--f-mono); font-size: 12px; direction: ltr; min
 <div class="toast hide" id="toast" role="status"></div>
 
 <script>
+// كرة المساعد: نقاط على كرة تدور بهدوء. كود خاص بنا، بفكرة Agent State Orb من orbui.dev (لم يُنسخ كوده).
+// مع تقليل الحركة ترسم لقطة واحدة ثابتة.
+function assistantOrb(size) {
+  const c = document.createElement('canvas'); c.className = 'orb'; c.setAttribute('aria-hidden', 'true'); c.dataset.state = 'idle';
+  const k = Math.min(window.devicePixelRatio || 1, 2); c.width = c.height = size * k; c.style.width = c.style.height = size + 'px';
+  const g = c.getContext('2d'); if (!g) return c;
+  const N = 150, pts = Array.from({ length: N }, (_, i) => { const y = 1 - (i + .5) * 2 / N, r = Math.sqrt(1 - y * y), a = i * 2.399963; return [Math.cos(a) * r, y, Math.sin(a) * r]; });
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let turn = 0, last = 0, mounted = false;
+  const draw = () => {
+    const busy = c.dataset.state === 'thinking', R = c.width * .42, m = c.width / 2;
+    g.clearRect(0, 0, c.width, c.width);
+    pts.forEach(([x, y, z], i) => {
+      const s = Math.sin(turn), o = Math.cos(turn), X = x * o + z * s, Z = z * o - x * s;
+      const pulse = busy ? 1 + .09 * Math.sin(turn * 5 + y * 5) : 1, d = (Z + 1) / 2;
+      g.globalAlpha = .2 + .8 * d; g.fillStyle = i % 11 === 0 ? '#E9A93C' : '#2D968D';
+      g.beginPath(); g.arc(m + X * R * pulse, m + y * R * pulse, c.width * (.008 + .011 * d), 0, 7); g.fill();
+    });
+  };
+  const tick = now => {
+    if (c.isConnected) mounted = true; else if (mounted) return;
+    if (now - last > 33) { turn += c.dataset.state === 'thinking' ? .05 : .012; last = now; draw(); }
+    requestAnimationFrame(tick);
+  };
+  draw(); if (!still) requestAnimationFrame(tick);
+  return c;
+}
+
 // كل ما يجوز أن يظهر في الموقع العام: لا أسعار ولا منطق إرسال. logic.mjs يستورده ويعيد تصديره.
 // قاعدة الدمج: كل تصدير يبدأ السطر بكلمة export.
 
@@ -1474,7 +1502,7 @@ function exportCsv(leads) {
     const reset = h('div', { class: 'hide', id: 'lock-reset', style: 'display:grid;gap:8px' }, h('div', { class: 'banner' }, 'مسح بيانات هذا الجهاز نهائياً. تستعيدها فقط من نسخة احتياطية.'),
       h('button', { class: 'btn sm', type: 'button', onclick: () => { try { localStorage.removeItem(LOCK_KEY); localStorage.removeItem(KEY); } catch (e) { /* لا شيء */ } fails = 0; root.classList.add('hide'); S = loadPlain(); startUi(); } }, 'امسح وابدأ من جديد'));
     root.append(h('form', { class: 'lock-box', onsubmit: async e => { e.preventDefault(); await tryUnlock(pin.value, err, pin); } },
-      h('span', { class: 'mark', 'aria-hidden': 'true' }, 'ح'), h('h1', { class: 'title' }, 'مساعد عبدالله'), h('p', { class: 'muted' }, 'أدخل الرقم السري لفتح بياناتك.'),
+      assistantOrb(96), h('h1', { class: 'title' }, 'مساعد عبدالله'), h('p', { class: 'muted' }, 'أدخل الرقم السري لفتح بياناتك.'),
       pin, err, h('button', { class: 'btn primary', type: 'submit', style: 'width:100%' }, 'افتح'),
       h('button', { class: 'btn sm', type: 'button', style: 'border-color:transparent', onclick: () => $('#lock-reset').classList.toggle('hide') }, 'نسيت الرقم؟'), reset));
     setTimeout(() => pin.focus(), 50);
@@ -1528,7 +1556,7 @@ function exportCsv(leads) {
     $('#view').innerHTML = ''; $('#tabs').innerHTML = ''; $('#sheet-root').innerHTML = ''; $('#sub').textContent = 'غير مسجّل'; const sy = $('#sync'); if (sy) sy.textContent = '';
     const root = $('#lock'); root.classList.remove('hide'); root.innerHTML = '';
     root.append(h('form', { class: 'lock-box', onsubmit: e => e.preventDefault() },
-      portraitOrMark(), h('h1', { class: 'title' }, title), h('p', { class: 'muted' }, note), ...body,
+      assistantOrb(96), portraitOrMark(), h('h1', { class: 'title' }, title), h('p', { class: 'muted' }, note), ...body,
       h('div', { class: 'lock-sig' }, 'عبدالله الحربي · مبيعات وخدمة عملاء')));
     return root;
   }
