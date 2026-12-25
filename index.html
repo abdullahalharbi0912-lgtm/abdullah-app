@@ -441,6 +441,20 @@ const SERVICE_LEVELS = [
     en: { name: 'Full operation', tag: 'For higher volume', items: ['Everything above', 'More than one channel', 'Wider coverage as agreed', 'A regular review meeting', 'Export to your system'] } },
 ];
 
+// كيف تمشي الخدمة يومياً، ووش نحتاج من العميل. وصف لما نلتزم به فقط: بلا أرقام ولا وعود نتيجة.
+const SERVICE_DAY = [
+  { ar: ['يوصل السؤال', 'عميلكم يراسلكم على قناتكم المعتادة، ما يتغير عليه شي.'], en: ['A question arrives', 'Your customer writes on your usual channel. Nothing changes for them.'] },
+  { ar: ['نرد بأسلوبكم', 'من النصوص اللي اعتمدتوها. وما ليس فيها نرفعه لكم قبل ما نجاوب.'], en: ['We reply in your voice', 'From texts you approved. Anything else comes to you first.'] },
+  { ar: ['نسجل ونحدد الخطوة', 'كل عميل له سطر: وش يبغى، وين وصل، ومتى نرجع له.'], en: ['We record the next step', 'Each customer has a line: what they want, where they are, when we return.'] },
+  { ar: ['نتابع ونبلغكم', 'نرجع للمهتم في موعده، ويوصلكم تقرير بالمفتوح والمقفل وأسبابه.'], en: ['We follow up and report', 'We return on time, and you get a report of open and closed, with reasons.'] },
+];
+const SERVICE_NEEDS = [
+  { ar: 'خدماتكم وأسعاركم كما تقولونها للعميل', en: 'Your services and prices as you tell customers' },
+  { ar: 'ساعات عملكم ومواقعكم', en: 'Your hours and locations' },
+  { ar: 'الأسئلة اللي تتكرر عليكم', en: 'The questions you hear most' },
+  { ar: 'شخص واحد عندكم للقرارات', en: 'One person on your side for decisions' },
+];
+
 const SERVICE_FAQ = [
   { q: { ar: 'كم السعر؟', en: 'How much?' }, a: { ar: 'يعتمد على نشاطكم وعدد الرسائل وساعات التغطية. نرسله في عرض مكتوب قبل أي التزام.', en: 'It depends on your business, message volume and coverage hours. You get a written quote before any commitment.' } },
   { q: { ar: 'هل تضمنون مبيعات أكثر؟', en: 'Do you guarantee more sales?' }, a: { ar: 'لا. نلتزم بالرد والمتابعة والتسجيل، والنتيجة تعتمد أيضاً على خدمتكم وسعركم.', en: 'No. We commit to replying, following up and recording. Results also depend on your service and price.' } },
